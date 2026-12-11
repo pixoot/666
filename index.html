@@ -1,0 +1,1876 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 樂齡健康管家｜長期趨勢追蹤版 v4</title>
+<style>
+:root{
+  --green:#287653;--green-dark:#1d583e;--pale:#eaf4ef;--ink:#20352b;--muted:#607068;
+  --line:#d8e5de;--bg:#f4f7f5;--white:#fff;--danger:#b42318;--warn:#9a6700;
+  --blue:#2563eb;--purple:#7c3aed;--orange:#d97706
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif;line-height:1.6}
+header{background:linear-gradient(120deg,#eaf4ef,#d5ecdf);padding:20px max(18px,calc((100% - 1100px)/2));border-bottom:1px solid var(--line)}
+header h1{margin:0;color:var(--green-dark);font-size:clamp(22px,4vw,29px)}
+header p{margin:4px 0 0;color:#42735b;font-size:14px}
+main{max-width:1100px;margin:20px auto;padding:0 16px 48px}
+.card{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 2px 10px #173d250d}
+h2{font-size:20px;margin:0 0 10px;color:var(--green-dark)}
+h3{font-size:16px;margin:0 0 8px}
+.muted,.hint{color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+label{display:block;font-weight:600;font-size:14px;margin:8px 0 5px}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid #cbd8d0;border-radius:10px;font:inherit;background:#fff;color:var(--ink)}
+textarea{min-height:85px;resize:vertical}
+button{border:0;border-radius:10px;background:var(--green);color:white;padding:10px 14px;font:inherit;font-weight:650;cursor:pointer;transition:.15s}
+button:hover{background:var(--green-dark)}
+button.secondary{background:#edf3ef;color:#28543d;border:1px solid var(--line)}
+button.secondary:hover{background:#e1ece5}
+button.danger{background:#a93226}
+button.danger:hover{background:#8b261c}
+button.sm{padding:6px 10px;font-size:13px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.nav{display:flex;gap:7px;flex-wrap:wrap;margin:14px 0}
+.nav button{background:#e9f1ec;color:#28543d;font-size:14px;padding:9px 13px}
+.nav button.active{background:var(--green);color:white}
+.panel{display:none}.panel.active{display:block}
+.metric{background:#f2f7f4;border:1px solid #e2ede7;border-radius:12px;padding:13px}
+.metric strong{font-size:21px;display:block;margin-top:2px}
+.metric .delta{font-size:12px;margin-top:3px;display:block}
+.notice{padding:12px 14px;border-radius:10px;background:#f2f7f4;margin:10px 0;border-left:4px solid var(--green)}
+.warning{background:#fff8eb;color:#765000;border-left-color:#d97706}
+.dangerbox{background:#fff0ee;color:#8b2118;border-left-color:#b42318}
+.success{color:#216e43}
+.record{border:1px solid var(--line);padding:12px;border-radius:10px;margin:8px 0;background:#fcfefd}
+.inline{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.inline input{width:auto}
+.radio-list label{font-weight:400}.hidden{display:none!important}
+.chart-box{background:#fafcfb;border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;overflow-x:auto}
+.chart-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.range-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.range-tabs button{padding:5px 11px;font-size:13px;background:#edf3ef;color:#28543d;border:1px solid var(--line)}
+.range-tabs button.active{background:var(--green);color:#fff;border-color:var(--green)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:6px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;background:#e6f2ec;color:#1f5c40}
+.badge.warn{background:#fef3c7;color:#92400e}
+.badge.high{background:#fee2e2;color:#991b1b}
+.badge.blue{background:#dbeafe;color:#1e40af}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
+th{background:#f2f7f4;color:var(--green-dark)}
+
+/* === 長輩圖卡式每日打卡報平安 === */
+.elder-checkin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:12px 0}
+.elder-group{background:#f8fbf9;border:2px solid #d5e6dc;border-radius:16px;padding:14px}
+.elder-group h3{font-size:18px;color:var(--green-dark);margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.big-choice-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.big-choice{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:14px 8px;border-radius:14px;border:2px solid #cbd8d0;background:#fff;
+  color:var(--ink);font-size:17px;font-weight:700;cursor:pointer;text-align:center;min-height:82px;
+}
+.big-choice .emoji{font-size:30px;line-height:1.2;margin-bottom:4px}
+.big-choice:hover{background:#f0f7f3;border-color:var(--green)}
+.big-choice.selected{background:#287653;color:#fff;border-color:#1d583e;box-shadow:0 4px 12px #28765333}
+.big-submit{width:100%;padding:16px;font-size:20px;border-radius:14px;margin-top:10px;letter-spacing:1px}
+.stamp-board{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:10px}
+.stamp-day{background:#f2f7f4;border:1px solid #d8e5de;border-radius:10px;padding:8px 4px;text-align:center;font-size:12px}
+.stamp-day.done{background:#e3f5eb;border-color:#287653;color:#1d583e;font-weight:700}
+
+/* === 精緻醫療門診報告單樣式 === */
+.medical-sheet{
+  background:#fff;border:2px solid #20352b;border-radius:8px;padding:22px;margin-top:14px;
+  color:#111827;box-shadow:0 4px 16px rgba(0,0,0,.06)
+}
+.sheet-header{border-bottom:2px solid #20352b;padding-bottom:10px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:8px}
+.sheet-title{font-size:21px;font-weight:800;letter-spacing:1px;color:#143d2b}
+.sheet-meta{font-size:12px;color:#4b5563;text-align:right}
+.sheet-section{margin-bottom:14px}
+.sheet-sec-title{background:#eef5f1;border-left:4px solid #287653;padding:4px 10px;font-weight:700;font-size:14px;color:#1d583e;margin-bottom:8px}
+.sheet-kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:8px}
+.sheet-kpi{border:1px solid #d1d5db;border-radius:6px;padding:8px 10px;background:#fafafa}
+.sheet-kpi span{font-size:11px;color:#6b7280;display:block}
+.sheet-kpi strong{font-size:16px;color:#111827}
+.symptom-chip,.cond-chip{display:inline-block;padding:6px 12px;border-radius:999px;border:1px solid #cbd8d0;background:#f8faf9;font-size:13px;cursor:pointer;margin:3px 4px 3px 0;color:var(--ink);font-weight:500;user-select:none}
+.symptom-chip.active,.cond-chip.active{background:#287653;color:#fff;border-color:#287653}
+
+/* === 新增：藥物分類快捷與卡片樣式 === */
+.med-cat-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.med-cat-tabs button{padding:5px 11px;font-size:13px;background:#edf3ef;color:#28543d;border:1px solid var(--line)}
+.med-cat-tabs button.active{background:var(--green);color:#fff;border-color:var(--green)}
+.med-quick-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-top:8px}
+.med-quick-item{
+  border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:#fcfefd;
+  cursor:pointer;text-align:left;transition:.15s
+}
+.med-quick-item:hover{border-color:var(--green);background:#f0f7f3}
+.med-quick-item strong{display:block;font-size:14px;color:var(--green-dark)}
+.med-quick-item span{font-size:12px;color:var(--muted);display:block}
+.diet-advice-box{background:#fff;border:1px solid #cde0d5;border-radius:12px;padding:14px;margin-top:10px}
+.diet-advice-box h4{margin:0 0 8px;color:var(--green-dark);font-size:15px}
+
+footer{color:var(--muted);font-size:12px;text-align:center;margin:25px 0}
+@media print{
+  body *{visibility:hidden}
+  #printableDoctorSheet, #printableDoctorSheet *{visibility:visible}
+  #printableDoctorSheet{position:absolute;left:0;top:0;width:100%;border:none;box-shadow:none;padding:0}
+  .no-print{display:none!important}
+}
+@media(max-width:560px){main{padding:0 10px 30px}.card{padding:14px}header{padding:18px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>♥ AI 樂齡健康管家｜長期趨勢追蹤版</h1>
+  <p>跨日生理指標曲線・長輩大字報平安打卡・慢病個人化飲食與用藥管理</p>
+</header>
+<main>
+
+<section id="setup" class="card">
+  <h2>長者基本資料、慢性病況與追蹤目標設定</h2>
+  <p class="muted">設定基本資料與平時的慢性疾病或身體狀況後，系統會自動連動「飲食營養分析」與「門診專業報告單」，給出量身訂做的飲食適配度與專業建議。</p>
+  <div class="grid">
+    <div><label for="age">今年年齡（歲）</label><input id="age" type="number" min="1" max="120" placeholder="例如 75"></div>
+    <div><label for="gender">性別</label><select id="gender"><option value="">請選擇</option><option>女性</option><option>男性</option><option>其他／不提供</option></select></div>
+    <div><label for="height">基準身高（公分）</label><input id="height" type="number" min="1" step="0.1" placeholder="例如 160"></div>
+    <div><label for="weight">基準體重（公斤）</label><input id="weight" type="number" min="1" step="0.1" placeholder="例如 58"></div>
+  </div>
+  <div class="grid" style="margin-top:6px">
+    <div><label for="targetSys">個人收縮壓上限目標（mmHg）</label><input id="targetSys" type="number" value="135" placeholder="預設 135"></div>
+    <div><label for="targetDia">個人舒張壓上限目標（mmHg）</label><input id="targetDia" type="number" value="85" placeholder="預設 85"></div>
+    <div><label for="targetWeight">理想追蹤體重（公斤，可選）</label><input id="targetWeight" type="number" step="0.1" placeholder="例如 56"></div>
+  </div>
+
+  <div style="margin-top:10px">
+    <label>長輩平時的慢性疾病與特殊身體需求（可多選，將作為飲食評估依據）</label>
+    <div id="setupConditions">
+      <span class="cond-chip" data-cond="高血壓">高血壓</span>
+      <span class="cond-chip" data-cond="糖尿病／血糖偏高">糖尿病／血糖偏高</span>
+      <span class="cond-chip" data-cond="高血脂／心血管疾病">高血脂／心血管疾病</span>
+      <span class="cond-chip" data-cond="慢性腎臟病（需限磷鉀／蛋白）">慢性腎臟病</span>
+      <span class="cond-chip" data-cond="痛風／高尿酸">痛風／高尿酸</span>
+      <span class="cond-chip" data-cond="肌少症／體力衰弱">肌少症／體力衰弱</span>
+      <span class="cond-chip" data-cond="骨質疏鬆">骨質疏鬆</span>
+      <span class="cond-chip" data-cond="牙口不佳／吞嚥較慢">牙口不佳／吞嚥較慢</span>
+      <span class="cond-chip" data-cond="胃食道逆流／腸胃敏感">胃食道逆流／腸胃敏感</span>
+    </div>
+  </div>
+
+  <div id="bmiPreview" class="notice">填入身高與體重後會顯示基準 BMI。</div>
+  <div class="actions">
+    <button id="enterBtn">建立檔案並開始空白追蹤</button>
+    <button id="fillDemoInputs" class="secondary">填入基本資料範例（不預填多日假數據）</button>
+  </div>
+</section>
+
+<section id="app" class="hidden">
+  <div class="card">
+    <div class="inline" style="justify-content:space-between">
+      <div>
+        <h2 style="margin-bottom:2px">長者個人健康檔案 <span id="trackSpanBadge" class="badge">已實測 0 天</span></h2>
+        <span id="profileText" class="muted"></span>
+        <div id="profileCondBadges" style="margin-top:5px"></div>
+      </div>
+      <div class="actions" style="margin-top:0">
+        <button id="editProfile" class="secondary sm">修改資料／慢病</button>
+        <button id="exportJsonBtn" class="secondary sm">匯出紀錄 (JSON)</button>
+        <button id="importJsonBtn" class="secondary sm">匯入還原</button>
+        <button id="clearAllRecordsBtn" class="danger sm">清空所有紀錄</button>
+        <input id="importFile" type="file" accept=".json" class="hidden">
+      </div>
+    </div>
+    <div class="grid" style="margin-top:12px">
+      <div class="metric">
+        <span class="muted">最新體重與 BMI</span>
+        <strong id="bmiValue">—</strong>
+        <span id="weightTrendDelta" class="delta muted">尚未登錄每日體重</span>
+      </div>
+      <div class="metric">
+        <span class="muted">近 7 日平均血壓</span>
+        <strong id="avg7BP">—</strong>
+        <span id="bp7Status" class="delta muted">尚無血壓資料</span>
+      </div>
+      <div class="metric">
+        <span class="muted">近 30 日血壓達標率</span>
+        <strong id="bpPassRate">—</strong>
+        <span id="bpTargetLabel" class="delta muted">目標 &lt; 135/85 mmHg</span>
+      </div>
+      <div class="metric">
+        <span class="muted">最新跌倒風險分數</span>
+        <strong id="fallOverview">尚未評估</strong>
+        <span id="fallTrendDelta" class="delta muted">已儲存 0 次評估</span>
+      </div>
+    </div>
+  </div>
+
+  <nav class="nav" id="nav">
+    <button class="active" data-page="trend">📈 長期趨勢儀表板</button>
+    <button data-page="elderCheckin">👵 長輩圖卡打卡報平安</button>
+    <button data-page="bp">早晚血壓追蹤</button>
+    <button data-page="daily">體重與每日紀錄</button>
+    <button data-page="fall">跌倒風險縱向評估</button>
+    <button data-page="cognition">認知記憶趨勢</button>
+    <button data-page="exercise">運動復能累積</button>
+    <button data-page="nutrition">🥗 個人化飲食營養紀錄</button>
+    <button data-page="medicine">💊 慢病用藥庫與清單</button>
+    <button data-page="emotion">情緒日誌</button>
+    <button data-page="doctor">🩺 門診專業報告單</button>
+  </nav>
+
+  <!-- 1. 長期趨勢儀表板 -->
+  <section id="trend" class="panel active card">
+    <div class="chart-header">
+      <div>
+        <h2>📈 長期健康趨勢總覽</h2>
+        <p class="muted" style="margin:0">僅顯示實際手動輸入並儲存的日期與數值；未填寫的日期不會自動補值。</p>
+      </div>
+      <div class="range-tabs" id="rangeTabs">
+        <button data-days="7">近 7 天</button>
+        <button data-days="14">近 14 天</button>
+        <button class="active" data-days="30">近 30 天</button>
+        <button data-days="90">近 90 天</button>
+        <button data-days="0">全部紀錄</button>
+      </div>
+    </div>
+
+    <div id="trendInsights" class="notice">目前尚無足夠的跨日紀錄。請前往「早晚血壓追蹤」、「體重與每日紀錄」或「長輩圖卡打卡報平安」開始記錄。</div>
+
+    <div class="chart-box">
+      <div class="chart-header">
+        <strong>1. 早晚收縮壓與舒張壓長期走勢（mmHg）</strong>
+        <span class="muted" id="bpChartSummary"></span>
+      </div>
+      <div id="bpChartContainer"></div>
+      <div class="legend">
+        <span><i class="dot" style="background:#dc2626"></i>早上收縮壓</span>
+        <span><i class="dot" style="background:#2563eb"></i>晚上收縮壓</span>
+        <span><i class="dot" style="background:#f59e0b"></i>日均舒張壓</span>
+        <span><i class="dot" style="background:#94a3b8"></i>收縮壓目標線</span>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="chart-box">
+        <div class="chart-header">
+          <strong>2. 體重與 BMI 變化曲線（kg）</strong>
+          <span class="muted" id="weightChartSummary"></span>
+        </div>
+        <div id="weightChartContainer"></div>
+        <div class="legend">
+          <span><i class="dot" style="background:#287653"></i>實測體重 (kg)</span>
+          <span><i class="dot" style="background:#94a3b8"></i>目標體重線</span>
+        </div>
+      </div>
+
+      <div class="chart-box">
+        <div class="chart-header">
+          <strong>3. 認知回想得分與跌倒風險分數歷程</strong>
+          <span class="muted" id="cogFallSummary"></span>
+        </div>
+        <div id="cogFallChartContainer"></div>
+        <div class="legend">
+          <span><i class="dot" style="background:#7c3aed"></i>認知記憶正確數 (0~3分)</span>
+          <span><i class="dot" style="background:#d97706"></i>跌倒風險分數 (越高風險越高)</span>
+        </div>
+      </div>
+    </div>
+
+    <h3>區間統計摘要表</h3>
+    <div id="periodStatsTable"></div>
+  </section>
+
+  <!-- 2. 長輩圖卡式每日打卡報平安 -->
+  <section id="elderCheckin" class="panel card">
+    <div class="inline" style="justify-content:space-between">
+      <div>
+        <h2 style="font-size:23px">👵 長輩每日一鍵打卡報平安</h2>
+        <p class="muted" style="font-size:15px;margin:0">不用打字！只要點選下面的大圖示，就能同時完成每日健康紀錄並產生給家人的報平安圖卡。</p>
+      </div>
+      <div>
+        <label style="margin:0 0 4px">打卡日期</label>
+        <input id="checkinDate" type="date" style="font-size:16px">
+      </div>
+    </div>
+
+    <div class="elder-checkin-grid">
+      <div class="elder-group">
+        <h3>😊 1. 今天精神與心情</h3>
+        <div class="big-choice-grid" data-group="mood">
+          <button type="button" class="big-choice selected" data-val="精神很好" data-score="5"><span class="emoji">😄</span>精神很好</button>
+          <button type="button" class="big-choice" data-val="平平順順" data-score="4"><span class="emoji">🙂</span>平平順順</button>
+          <button type="button" class="big-choice" data-val="有點疲倦" data-score="2"><span class="emoji">😪</span>有點疲倦</button>
+          <button type="button" class="big-choice" data-val="心情低落" data-score="1"><span class="emoji">😔</span>心情低落</button>
+        </div>
+      </div>
+
+      <div class="elder-group">
+        <h3>💊 2. 今天吃藥了嗎？</h3>
+        <div class="big-choice-grid" data-group="med">
+          <button type="button" class="big-choice selected" data-val="按時吃藥了"><span class="emoji">✅</span>按時吃藥了</button>
+          <button type="button" class="big-choice" data-val="還沒吃／忘記"><span class="emoji">⏰</span>還沒吃藥</button>
+          <button type="button" class="big-choice" data-val="今天不用吃藥"><span class="emoji">🌿</span>不用吃藥</button>
+          <button type="button" class="big-choice" data-val="藥快吃完了"><span class="emoji">📦</span>藥快吃完了</button>
+        </div>
+      </div>
+
+      <div class="elder-group">
+        <h3>🍚 3. 吃飯與喝水狀況</h3>
+        <div class="big-choice-grid" data-group="meal">
+          <button type="button" class="big-choice selected" data-val="胃口很好"><span class="emoji">🍲</span>胃口很好</button>
+          <button type="button" class="big-choice" data-val="吃得比較少"><span class="emoji">🥣</span>吃得較少</button>
+          <button type="button" class="big-choice" data-val="多喝水達標"><span class="emoji">💧</span>有記得喝水</button>
+          <button type="button" class="big-choice" data-val="腸胃不太舒服"><span class="emoji">🤢</span>腸胃微不適</button>
+        </div>
+      </div>
+
+      <div class="elder-group">
+        <h3>🚶 4. 活動與身體感覺</h3>
+        <div class="big-choice-grid" data-group="body">
+          <button type="button" class="big-choice selected" data-val="外出散步活動"><span class="emoji">🌳</span>外出散步</button>
+          <button type="button" class="big-choice" data-val="在家休息伸展"><span class="emoji">🏠</span>在家休息</button>
+          <button type="button" class="big-choice" data-val="有點頭暈無力"><span class="emoji">💫</span>有點頭暈</button>
+          <button type="button" class="big-choice" data-val="關節或身體痠痛"><span class="emoji">🦵</span>身體痠痛</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid" style="margin-top:8px">
+      <div><label style="font-size:15px">給家人的語音／文字小留言（選填，可點語音朗讀確認）</label><input id="checkinNote" style="font-size:16px" placeholder="例如：今天天氣很好，下午去公園走走～"></div>
+    </div>
+
+    <button id="submitElderCheckin" class="big-submit">✨ 完成今日打卡並儲存紀錄</button>
+    <div id="checkinFeedback"></div>
+
+    <h3 style="margin-top:18px;font-size:17px">📅 近 7 日長輩打卡集章卡</h3>
+    <div id="stampBoard" class="stamp-board"></div>
+
+    <div class="chart-box" style="margin-top:16px">
+      <div class="chart-header">
+        <strong>💌 傳給家人的 LINE 報平安訊息（自動整合打卡與近 7 日長期趨勢）</strong>
+        <div class="actions" style="margin-top:0">
+          <button id="speakCheckinBtn" class="secondary sm">🔊 語音唸給長輩聽</button>
+          <button id="copyLineMsgBtn" class="sm">📋 複製傳送到 LINE</button>
+        </div>
+      </div>
+      <div id="lineFamilyCard" class="notice" style="white-space:pre-line;font-size:15px;background:#fff"></div>
+    </div>
+  </section>
+
+  <!-- 3. 早晚血壓追蹤 -->
+  <section id="bp" class="panel card">
+    <h2>早晚血壓長期追蹤</h2>
+    <p class="muted">每次建議間隔 1 分鐘量測兩次取平均。只有實際按下儲存的日期才會列入趨勢圖與統計。</p>
+    <div class="grid">
+      <div><label>測量日期</label><input id="bpDate" type="date"></div>
+    </div>
+    <div class="grid-2" style="margin-top:8px">
+      <div class="metric">
+        <h3>☀ 早上血壓（起床後 1 小時內、服藥前）</h3>
+        <div class="grid">
+          <div><label>第一次收縮壓</label><input id="ms1" type="number" placeholder="128"><label>第一次舒張壓</label><input id="md1" type="number" placeholder="78"></div>
+          <div><label>第二次收縮壓</label><input id="ms2" type="number" placeholder="126"><label>第二次舒張壓</label><input id="md2" type="number" placeholder="76"></div>
+        </div>
+        <div class="actions"><button id="saveMorningBP">儲存早上血壓</button></div>
+        <div id="morningBPStatus" class="muted" style="margin-top:6px">尚未儲存早上血壓。</div>
+      </div>
+      <div class="metric">
+        <h3>☾ 晚上血壓（睡前 1 小時內）</h3>
+        <div class="grid">
+          <div><label>第一次收縮壓</label><input id="es1" type="number" placeholder="130"><label>第一次舒張壓</label><input id="ed1" type="number" placeholder="80"></div>
+          <div><label>第二次收縮壓</label><input id="es2" type="number" placeholder="128"><label>第二次舒張壓</label><input id="ed2" type="number" placeholder="78"></div>
+        </div>
+        <div class="actions"><button id="saveEveningBP">儲存晚上血壓並分析趨勢</button></div>
+        <div id="eveningBPStatus" class="muted" style="margin-top:6px">晚上血壓儲存後進行全日比較。</div>
+      </div>
+    </div>
+    <div id="bpAnalysis"></div>
+    <h3 style="margin-top:16px">歷史血壓紀錄列表（依日期排序）</h3>
+    <div id="bpList"></div>
+  </section>
+
+  <!-- 4. 每日健康與體重紀錄 -->
+  <section id="daily" class="panel card">
+    <h2>每日健康與體重趨勢紀錄</h2>
+    <p class="muted">輸入當日實測體重、體溫、睡眠品質與身體狀況。未填寫體重的日子不會自動產生假數值。</p>
+    <div class="grid">
+      <div><label>日期</label><input id="dailyDate" type="date"></div>
+      <div><label>今天體重（公斤，未量可留空）</label><input id="dailyWeight" type="number" min="1" step="0.1" placeholder="例如 58.2"></div>
+      <div><label>體溫（°C，可選）</label><input id="temperature" type="number" step="0.1" placeholder="例如 36.5"></div>
+      <div><label>睡眠品質</label><select id="sleepQuality"><option value="良好">良好</option><option value="普通">普通</option><option value="淺眠易醒">淺眠易醒</option><option value="失眠難睡">失眠難睡</option></select></div>
+    </div>
+    <label>今天身體狀況、食慾、排便或不舒服的地方</label>
+    <textarea id="dailyNote" placeholder="例如：精神良好、食慾正常，下午散步 20 分鐘不覺得喘……"></textarea>
+    <div class="actions"><button id="saveDaily">儲存今日紀錄</button></div>
+    <h3 style="margin-top:14px">歷史每日紀錄</h3>
+    <div id="dailyList"></div>
+  </section>
+
+  <!-- 5. 跌倒風險縱向評估 -->
+  <section id="fall" class="panel card">
+    <h2>跌倒風險評估（Morse Fall Scale 概念・定期追蹤）</h2>
+    <p class="muted">請依長者實際情況選擇並點擊「儲存本次跌倒評估紀錄」，才會納入長期趨勢圖。</p>
+    <div id="fallQuestions"></div>
+    <div class="notice">
+      <b>目前評估總分：</b><strong id="fallScore">0</strong> 分　<span id="fallLevel">低風險</span>
+      <div class="actions"><button id="saveFallSnapshot">儲存本次跌倒評估紀錄</button></div>
+    </div>
+    <h3>歷次跌倒風險評估紀錄</h3>
+    <div id="fallHistoryList"></div>
+  </section>
+
+  <!-- 6. 認知功能訓練 -->
+  <section id="cognition" class="panel card">
+    <h2>認知功能訓練與長期記憶追蹤</h2>
+    <p class="muted">每次完成三階段記憶訓練後，系統會記錄當日日期與回想得分（0～3 分）。</p>
+    <div class="notice">
+      <b id="cogStep">第 1／3 頁</b>
+      <div id="cogContent" style="font-size:19px;text-align:left;margin:12px"></div>
+    </div>
+    <div class="actions">
+      <button id="cogBack" class="secondary">上一頁</button>
+      <button id="cogNext">下一頁</button>
+      <button id="cogRestart" class="secondary">換一組重新開始</button>
+    </div>
+    <div id="cogResult"></div>
+    <h3 style="margin-top:14px">歷次認知記憶訓練紀錄</h3>
+    <div id="cogHistoryList"></div>
+  </section>
+
+  <!-- 7. 居家運動復能 -->
+  <section id="exercise" class="panel card">
+    <h2>個人化居家運動與累積追蹤</h2>
+    <p class="muted">記錄每次實際執行的運動類型與分鐘數，系統會統計近 7 日與近 30 日累積運動時數。</p>
+    <div class="grid">
+      <div><label>運動日期</label><input id="exerciseDate" type="date"></div>
+      <div><label>今天的運動類型</label><select id="exerciseType"><option value="散步">散步</option><option value="坐姿抬腿">坐姿抬腿</option><option value="椅子坐站">椅子坐站</option><option value="伸展運動">伸展運動</option><option value="太極／八段錦">太極／八段錦</option><option value="其他">其他（自行輸入）</option></select></div>
+      <div><label>運動時間（分鐘）</label><input id="exerciseMinutes" type="number" min="1" max="300" value="20"></div>
+    </div>
+    <div id="customExerciseWrap" class="notice hidden">
+      <label for="customExercise">請輸入實際做的運動內容</label>
+      <textarea id="customExercise" placeholder="例如：在公園慢走、爬樓梯……"></textarea>
+    </div>
+    <div class="grid">
+      <div><label for="exerciseMobility">目前行動能力</label><select id="exerciseMobility"><option value="independent">可自行穩定行走</option><option value="aid">需使用拐杖／助行器</option><option value="assist">走路需要他人攙扶</option><option value="wheelchair">主要使用輪椅或臥床</option></select></div>
+      <div><label for="exerciseSymptoms">運動前有無不舒服</label><select id="exerciseSymptoms"><option value="none">沒有明顯不舒服</option><option value="pain">疼痛或關節不適</option><option value="dizzy">頭暈或站立不穩</option><option value="breath">異常喘或呼吸不適</option><option value="chest">胸悶、胸痛或心悸</option></select></div>
+    </div>
+    <label>備註或身體限制（可選）</label><input id="exerciseNote" placeholder="例如：右膝微痠、速度放慢">
+    <div class="actions">
+      <button id="checkExercise">安全評估並儲存運動紀錄</button>
+    </div>
+    <div id="exerciseResult"></div>
+    <h3 style="margin-top:14px">運動累積統計與歷史紀錄</h3>
+    <div id="exerciseStats" class="notice"></div>
+    <div id="exerciseHistoryList"></div>
+  </section>
+
+  <!-- 8. 升級版：個人化飲食營養紀錄（依長輩慢性病與身體需求評估） -->
+  <section id="nutrition" class="panel card">
+    <h2>🥗 個人化飲食營養紀錄與慢病適配評估</h2>
+    <p class="muted">系統會自動比對長輩平時的慢性疾病、BMI 與用藥特性，評估今日餐點是否合適，並在下方提供分層的營養師級調整建議。</p>
+
+    <div class="notice" style="background:#f8fbf9">
+      <div class="inline" style="justify-content:space-between">
+        <strong>目前納入評估的長輩身體需求與慢性病（可隨時點選調整）：</strong>
+        <span class="muted">勾選後會自動同步回個人檔案</span>
+      </div>
+      <div id="nutritionCondChips" style="margin-top:6px">
+        <span class="cond-chip" data-cond="高血壓">高血壓</span>
+        <span class="cond-chip" data-cond="糖尿病／血糖偏高">糖尿病／血糖偏高</span>
+        <span class="cond-chip" data-cond="高血脂／心血管疾病">高血脂／心血管疾病</span>
+        <span class="cond-chip" data-cond="慢性腎臟病（需限磷鉀／蛋白）">慢性腎臟病</span>
+        <span class="cond-chip" data-cond="痛風／高尿酸">痛風／高尿酸</span>
+        <span class="cond-chip" data-cond="肌少症／體力衰弱">肌少症／體力衰弱</span>
+        <span class="cond-chip" data-cond="骨質疏鬆">骨質疏鬆</span>
+        <span class="cond-chip" data-cond="牙口不佳／吞嚥較慢">牙口不佳／吞嚥較慢</span>
+        <span class="cond-chip" data-cond="胃食道逆流／腸胃敏感">胃食道逆流／腸胃敏感</span>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div><label>飲食日期</label><input id="foodDate" type="date"></div>
+      <div>
+        <label>今日飲水量評估</label>
+        <select id="waterIntake">
+          <option value="充足（約 1500ml 以上）">充足（約 1500ml 以上）</option>
+          <option value="普通（約 800～1500ml）" selected>普通（約 800～1500ml）</option>
+          <option value="偏少（低於 800ml）">偏少（低於 800ml）</option>
+          <option value="醫師囑咐需限水">醫師囑咐需限水</option>
+        </select>
+      </div>
+      <div>
+        <label>今日進食食慾與份量</label>
+        <select id="mealAppetite">
+          <option value="正常吃完">正常吃完</option>
+          <option value="只吃一半／胃口較差">只吃一半／胃口較差</option>
+          <option value="吃得比平時多">吃得比平時多</option>
+        </select>
+      </div>
+    </div>
+
+    <label>今天吃了什麼？（請輸入三餐與點心內容）</label>
+    <textarea id="food" placeholder="例如：早餐白稀飯配肉鬆、醬瓜、無糖豆漿；午餐排骨便當、滷蛋、燙青菜；晚餐乾麵、貢丸湯、香蕉一根……"></textarea>
+    <div class="actions"><button id="analyzeFood">🔍 進行慢病飲食適配評估並儲存</button></div>
+
+    <!-- 個人化飲食適配與專業建議輸出區 -->
+    <div id="foodResult"></div>
+
+    <h3 style="margin-top:16px">近期飲食適配紀錄</h3>
+    <div id="foodHistoryList"></div>
+  </section>
+
+  <!-- 9. 升級版：擴充長者慢病藥物資料庫與藥物作用說明 -->
+  <section id="medicine" class="panel card">
+    <h2>💊 長者常見慢病用藥查詢與長期用藥清單</h2>
+    <p class="muted">已內建高血壓、糖尿病、心臟病／抗凝血、高血脂、骨鬆、攝護腺、腸胃及神經睡眠等 <b>30+ 種</b>高齡常見藥物作用與注意事項。可直接搜尋或點選下方分類快速帶入。</p>
+
+    <div class="chart-box" style="margin-bottom:12px">
+      <strong>快速瀏覽常見長者用藥分類（點擊藥名即可查詢作用並帶入表單）：</strong>
+      <div class="med-cat-tabs" id="medCatTabs">
+        <button class="active" data-cat="高血壓">💓 高血壓用藥</button>
+        <button data-cat="糖尿病">🩸 糖尿病用藥</button>
+        <button data-cat="心臟病與抗凝血">🫀 心臟病／抗血栓</button>
+        <button data-cat="高血脂">🧪 降血脂用藥</button>
+        <button data-cat="骨鬆與關節">🦴 骨鬆／止痛</button>
+        <button data-cat="腸胃與攝護腺">🌿 腸胃／攝護腺／助眠</button>
+      </div>
+      <div id="medQuickGrid" class="med-quick-grid"></div>
+    </div>
+
+    <div class="grid">
+      <div><label>搜尋藥物名稱（中文名、英文學名或商品名）</label><input id="medicineName" type="text" list="medicineSuggestions" placeholder="例如：脈優、糖漸平、保栓通、康肯、冠脂妥"><datalist id="medicineSuggestions"></datalist></div>
+      <div><label>劑量與頻率（選填）</label><input id="medicineDose" type="text" placeholder="例如：5 mg 每日早上飯後 1 顆"></div>
+      <div><label>開始服用／調整日期</label><input id="medicineStartDate" type="date"></div>
+    </div>
+    <label>藥袋標示或醫師交代（選填）</label><input id="medicineExtra" type="text" placeholder="例如：隨餐服用、若收縮壓低於 100 暫停並詢問醫師">
+    <div class="actions">
+      <button id="analyzeMedicine">🔍 查詢藥物作用與注意事項</button>
+      <button id="saveMed" class="secondary">➕ 加入長期用藥清單</button>
+    </div>
+    <div id="medResult"></div>
+    <h3 style="margin-top:14px">目前長期用藥清單（自動同步至門診專業報告單與飲食交互提醒）</h3>
+    <div id="medList"></div>
+  </section>
+
+  <!-- 10. 情緒陪伴 -->
+  <section id="emotion" class="panel card">
+    <h2>情緒陪伴與心情日誌追蹤</h2>
+    <div class="grid">
+      <div><label>日期</label><input id="emotionDate" type="date"></div>
+      <div><label>今日心情指數</label><select id="moodScore"><option value="5">5 分｜心情愉快平和</option><option value="4">4 分｜還不錯</option><option value="3" selected>3 分｜平平淡淡</option><option value="2">2 分｜有點低落或孤單</option><option value="1">1 分｜非常難過或焦慮</option></select></div>
+    </div>
+    <label>今天想分享的心情</label><textarea id="emotionText" placeholder="例如：今天孫子打電話來聊天，心情很開心……"></textarea>
+    <div class="actions"><button id="respondEmotion">分享心情並記錄</button></div>
+    <div id="emotionResult"></div>
+    <h3 style="margin-top:14px">近期心情紀錄</h3>
+    <div id="emotionHistoryList"></div>
+  </section>
+
+  <!-- 11. 門診專業報告單 -->
+  <section id="doctor" class="panel card">
+    <div class="inline" style="justify-content:space-between">
+      <div>
+        <h2>🩺 門診就醫專業報告單（可列印 / 給醫師看診專用）</h2>
+        <p class="muted" style="margin:0">自動彙整長期血壓曲線、達標率、體重變化、用藥清單（含藥物作用）與長輩近期打卡異常，點選常見症狀即可生成標準化看診報告單。</p>
+      </div>
+      <div class="range-tabs" id="docRangeTabs">
+        <button data-days="14">近 14 日數據</button>
+        <button class="active" data-days="30">近 30 日數據</button>
+        <button data-days="90">近 90 日數據</button>
+      </div>
+    </div>
+
+    <div class="notice" style="margin-top:12px">
+      <label style="margin-top:0">快速勾選本次看診主要不適（可多選）：</label>
+      <div id="symptomChips">
+        <span class="symptom-chip" data-sym="早上起床頭暈／姿勢性頭暈">早上起床頭暈</span>
+        <span class="symptom-chip" data-sym="近期血壓偏高或不穩定">血壓偏高／波動大</span>
+        <span class="symptom-chip" data-sym="下肢／腳踝水腫">腳踝水腫</span>
+        <span class="symptom-chip" data-sym="走路容易喘／疲倦">走路容易喘</span>
+        <span class="symptom-chip" data-sym="膝蓋／關節疼痛">關節疼痛</span>
+        <span class="symptom-chip" data-sym="睡眠品質不佳／淺眠">失眠／淺眠</span>
+        <span class="symptom-chip" data-sym="食慾下降／體重減輕">食慾差／體重減輕</span>
+        <span class="symptom-chip" data-sym="慢性病定期回診領藥">定期回診領藥</span>
+      </div>
+      <div class="grid-2" style="margin-top:6px">
+        <div>
+          <label>症狀發生時間與補充說明</label>
+          <input id="doctorSymptoms" placeholder="例如：持續約一週，早上剛起床時較明顯">
+        </div>
+        <div>
+          <label>其他補充病史／藥物過敏史</label>
+          <input id="doctorHistory" placeholder="例如：無藥物過敏">
+        </div>
+      </div>
+    </div>
+
+    <div class="actions no-print">
+      <button id="refreshDocSheetBtn">🔄 更新報告單內容</button>
+      <button id="printDocSheetBtn" class="secondary">🖨️ 列印 / 另存為看診 PDF</button>
+      <button id="copyDocTextBtn" class="secondary">📋 複製純文字摘要</button>
+    </div>
+
+    <!-- 精緻排版醫療報告單本體 -->
+    <div id="printableDoctorSheet" class="medical-sheet">
+      <div class="sheet-header">
+        <div>
+          <div class="sheet-title">居家長期健康追蹤門診摘要單</div>
+          <div class="muted" id="sheetPatientLine">長者資料載入中...</div>
+        </div>
+        <div class="sheet-meta" id="sheetMetaLine">產出日期：—</div>
+      </div>
+
+      <div class="sheet-section">
+        <div class="sheet-sec-title">一、本次就醫主訴與慢性病史</div>
+        <div id="sheetChiefComplaint" style="font-size:14px;padding:4px 2px"></div>
+      </div>
+
+      <div class="sheet-section">
+        <div class="sheet-sec-title" id="sheetStatsTitle">二、長期生理指標統計與血壓走勢</div>
+        <div class="sheet-kpi-row" id="sheetKpiRow"></div>
+        <div id="sheetMiniChart" style="border:1px solid #e5e7eb;border-radius:6px;padding:8px;background:#fcfdfd;margin-top:6px"></div>
+        <div id="sheetRecentBPTable"></div>
+      </div>
+
+      <div class="sheet-section">
+        <div class="sheet-sec-title">三、目前長期用藥清單與藥物作用</div>
+        <div id="sheetMedTable"></div>
+      </div>
+
+      <div class="sheet-section" style="margin-bottom:0">
+        <div class="sheet-sec-title">四、近期居家生活打卡與功能評估摘要</div>
+        <div id="sheetDailySummary" style="font-size:13px;line-height:1.7"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+<footer>AI 樂齡健康管家｜長期趨勢追蹤版 v4（資料儲存於本機瀏覽器，非醫療診斷器材，緊急不適請立即就醫或撥打 119）</footer>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const today=()=>{
+  const d=new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+};
+const daysAgoStr=n=>{
+  const d=new Date();
+  d.setDate(d.getDate()-n);
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+};
+const escapeHTML=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+const STORAGE_KEY="seniorHealthTrendApp_v4";
+
+function createEmptyData(){
+  return {
+    profile:null,  // {age, gender, height, weight, targetSys, targetDia, targetWeight, conditions:[]}
+    daily:[],      // {id, date, weight, temp, sleep, note}
+    bp:[],         // {date, mS, mD, eS, eD}
+    checkins:[],   // {date, mood, moodScore, med, meal, body, note}
+    fall:[0,0,0,0,0,0],
+    fallHistory:[],// {date, score, level}
+    cogHistory:[], // {date, score, words}
+    exercises:[],  // {date, type, minutes, note, caution}
+    foods:[],      // {date, text, water, appetite, suitability, warnings, suggestions}
+    emotions:[],   // {date, mood, text}
+    medList:[]     // {id, name, generic, category, action, dose, startDate, extra}
+  };
+}
+
+let data=createEmptyData();
+let selectedRangeDays=30;
+let docRangeDays=30;
+let selectedMedCategory="高血壓";
+let lastDoctorPlainText="";
+
+const load=()=>{
+  try{
+    const raw=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null");
+    if(raw && typeof raw==="object"){
+      data={...createEmptyData(),...raw};
+      if(data.profile && !Array.isArray(data.profile.conditions)) data.profile.conditions=[];
+    }
+  }catch(e){
+    data=createEmptyData();
+  }
+};
+const save=()=>localStorage.setItem(STORAGE_KEY,JSON.stringify(data));
+const bmi=(h,w)=>h>0&&w>0?(w/((h/100)**2)).toFixed(1):"—";
+
+function getRecordedWeights(){
+  return [...data.daily]
+    .filter(x=>x.weight!==null && x.weight!==undefined && String(x.weight).trim()!=="" && Number(x.weight)>0)
+    .sort((a,b)=>a.date.localeCompare(b.date));
+}
+function getLatestWeight(){
+  const wList=getRecordedWeights();
+  return wList.length?Number(wList[wList.length-1].weight):Number(data.profile?.weight||0);
+}
+function getFirstWeight(){
+  const wList=getRecordedWeights();
+  return wList.length?Number(wList[0].weight):Number(data.profile?.weight||0);
+}
+function fallTotal(){return (data.fall||[]).reduce((a,b)=>a+Number(b),0);}
+
+function getTrackedDaysCount(){
+  const dates=new Set([
+    ...data.bp.map(x=>x.date),
+    ...data.daily.map(x=>x.date),
+    ...data.checkins.map(x=>x.date),
+    ...data.exercises.map(x=>x.date),
+    ...data.cogHistory.map(x=>x.date),
+    ...data.fallHistory.map(x=>x.date),
+    ...data.foods.map(x=>x.date),
+    ...data.emotions.map(x=>x.date)
+  ].filter(Boolean));
+  return dates.size;
+}
+
+function filterByDays(arr,days){
+  if(!days||days<=0)return [...arr];
+  const cutoff=daysAgoStr(days-1);
+  return arr.filter(x=>x.date>=cutoff);
+}
+
+// Condition chips synchronization (Setup & Nutrition page)
+function syncConditionChipsUI(){
+  const conds=data.profile?.conditions||[];
+  document.querySelectorAll("#setupConditions .cond-chip, #nutritionCondChips .cond-chip").forEach(chip=>{
+    chip.classList.toggle("active",conds.includes(chip.dataset.cond));
+  });
+}
+
+$("setupConditions").addEventListener("click",e=>{
+  const chip=e.target.closest(".cond-chip");if(!chip)return;
+  chip.classList.toggle("active");
+});
+
+$("nutritionCondChips").addEventListener("click",e=>{
+  const chip=e.target.closest(".cond-chip");if(!chip||!data.profile)return;
+  const c=chip.dataset.cond;
+  const list=data.profile.conditions||[];
+  const idx=list.indexOf(c);
+  if(idx>=0)list.splice(idx,1);
+  else list.push(c);
+  data.profile.conditions=list;
+  save();
+  syncConditionChipsUI();
+  showProfile();
+});
+
+function showProfile(){
+  if(!data.profile)return;
+  $("setup").classList.add("hidden");
+  $("app").classList.remove("hidden");
+  const p=data.profile;
+  const tSys=Number(p.targetSys||135), tDia=Number(p.targetDia||85);
+  const wRecords=getRecordedWeights();
+  const latestW=getLatestWeight(), firstW=getFirstWeight();
+  const wDiff=(latestW-firstW).toFixed(1);
+
+  $("trackSpanBadge").textContent=`已實測 ${getTrackedDaysCount()} 天`;
+  $("profileText").textContent=`${p.age} 歲｜${p.gender}｜身高 ${p.height} cm｜血壓目標 < ${tSys}/${tDia} mmHg${p.targetWeight?`｜目標體重 ${p.targetWeight} kg`:""}`;
+
+  const conds=p.conditions||[];
+  $("profileCondBadges").innerHTML=conds.length
+    ?conds.map(c=>`<span class="badge blue" style="margin-right:4px">${escapeHTML(c)}</span>`).join("")
+    :'<span class="muted">尚未勾選特定慢性病（可於「個人化飲食營養紀錄」或「修改資料」設定）</span>';
+
+  syncConditionChipsUI();
+
+  if(wRecords.length>0){
+    $("bmiValue").textContent=`${latestW} kg (BMI ${bmi(p.height,latestW)})`;
+    $("weightTrendDelta").textContent=wRecords.length>1
+      ?`較首筆實測 (${wRecords[0].date}) ${wDiff>0?"+"+wDiff:wDiff} kg`
+      :`首筆實測於 ${wRecords[0].date}`;
+  }else{
+    $("bmiValue").textContent=`${p.weight} kg (基準)`;
+    $("weightTrendDelta").textContent="尚未登錄每日實測體重";
+  }
+
+  const bp7=filterByDays(data.bp,7);
+  if(bp7.length){
+    const sVals=bp7.flatMap(x=>[x.mS,x.eS].filter(v=>v!=null));
+    const dVals=bp7.flatMap(x=>[x.mD,x.eD].filter(v=>v!=null));
+    if(sVals.length){
+      const avgS=Math.round(sVals.reduce((a,b)=>a+b,0)/sVals.length);
+      const avgD=Math.round(dVals.reduce((a,b)=>a+b,0)/dVals.length);
+      $("avg7BP").textContent=`${avgS}/${avgD} mmHg`;
+      const over=avgS>=tSys||avgD>=tDia;
+      $("bp7Status").innerHTML=over?`<span style="color:#b42318">高於個人目標 (${tSys}/${tDia})</span>`:`<span class="success">符合個人控制目標</span>`;
+    }
+  }else{
+    $("avg7BP").textContent="尚無紀錄";
+    $("bp7Status").textContent="近 7 日尚未輸入血壓";
+  }
+
+  const bp30=filterByDays(data.bp,30);
+  if(bp30.length){
+    let totalReadings=0, passReadings=0;
+    bp30.forEach(x=>{
+      if(x.mS!=null){totalReadings++;if(x.mS<tSys&&x.mD<tDia)passReadings++;}
+      if(x.eS!=null){totalReadings++;if(x.eS<tSys&&x.eD<tDia)passReadings++;}
+    });
+    const rate=totalReadings?Math.round((passReadings/totalReadings)*100):0;
+    $("bpPassRate").textContent=totalReadings?`${rate}% (${passReadings}/${totalReadings}次)`:"尚無紀錄";
+    $("bpTargetLabel").textContent=`目標 < ${tSys}/${tDia} mmHg`;
+  }else{
+    $("bpPassRate").textContent="尚無紀錄";
+    $("bpTargetLabel").textContent=`目標 < ${tSys}/${tDia} mmHg`;
+  }
+
+  if(data.fallHistory.length>0){
+    const latestFall=[...data.fallHistory].sort((a,b)=>b.date.localeCompare(a.date))[0];
+    $("fallOverview").textContent=`${latestFall.score} 分 (${latestFall.level})`;
+    $("fallTrendDelta").textContent=`最近評估：${latestFall.date}（共 ${data.fallHistory.length} 次）`;
+  }else{
+    $("fallOverview").textContent="尚未評估";
+    $("fallTrendDelta").textContent="請至「跌倒風險縱向評估」儲存";
+  }
+
+  renderTrendDashboard();
+  renderElderCheckinBoard();
+  renderDoctorSheet();
+}
+
+// Setup events
+$("age").addEventListener("input",updatePreview);
+$("height").addEventListener("input",updatePreview);
+$("weight").addEventListener("input",updatePreview);
+function updatePreview(){
+  const b=bmi(+$("height").value,+$("weight").value);
+  $("bmiPreview").textContent=b==="—"?"填入身高與體重後會顯示基準 BMI。":`基準 BMI：${b}（長者理想 BMI 範圍通常約 20～24.9，需搭配肌力與營養評估）`;
+}
+
+$("fillDemoInputs").onclick=()=>{
+  $("age").value=76;$("gender").value="女性";$("height").value=158;$("weight").value=58;
+  document.querySelectorAll("#setupConditions .cond-chip").forEach(c=>{
+    c.classList.toggle("active",["高血壓","糖尿病／血糖偏高"].includes(c.dataset.cond));
+  });
+  updatePreview();
+};
+
+$("enterBtn").onclick=()=>{
+  const selectedConds=[...document.querySelectorAll("#setupConditions .cond-chip.active")].map(c=>c.dataset.cond);
+  const p={
+    age:+$("age").value,
+    gender:$("gender").value,
+    height:+$("height").value,
+    weight:+$("weight").value,
+    targetSys:+$("targetSys").value||135,
+    targetDia:+$("targetDia").value||85,
+    targetWeight:+$("targetWeight").value||null,
+    conditions:selectedConds
+  };
+  if(!p.age||p.age>120||!p.gender||!p.height||!p.weight){
+    alert("請完整填寫合理的年齡、性別、身高及體重。");
+    return;
+  }
+  data.profile=p;
+  save();
+  showProfile();
+  renderAllLists();
+};
+
+$("editProfile").onclick=()=>{
+  const p=data.profile;
+  $("age").value=p.age;$("gender").value=p.gender;$("height").value=p.height;$("weight").value=p.weight;
+  $("targetSys").value=p.targetSys||135;$("targetDia").value=p.targetDia||85;$("targetWeight").value=p.targetWeight||"";
+  syncConditionChipsUI();
+  $("setup").classList.remove("hidden");$("app").classList.add("hidden");updatePreview();
+};
+
+$("clearAllRecordsBtn").onclick=()=>{
+  if(!confirm("確定要清空所有已登錄的血壓、體重、打卡、運動、認知與用藥紀錄嗎？（基本資料與慢病設定將保留）"))return;
+  const keepProfile=data.profile;
+  data=createEmptyData();
+  data.profile=keepProfile;
+  save();
+  showProfile();
+  renderAllLists();
+  alert("已清空所有追蹤紀錄，目前為全空白狀態！");
+};
+
+$("exportJsonBtn").onclick=()=>{
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download=`AI樂齡健康管家_長期紀錄_${today()}.json`;
+  a.click();
+};
+$("importJsonBtn").onclick=()=>$("importFile").click();
+$("importFile").onchange=e=>{
+  const file=e.target.files[0];if(!file)return;
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const imported=JSON.parse(r.result);
+      if(!imported.profile)throw new Error("格式不符");
+      data={...createEmptyData(),...imported};
+      save();showProfile();renderAllLists();
+      alert("已成功匯入並還原長期追蹤紀錄！");
+    }catch(err){alert("匯入失敗，請確認檔案為本系統匯出的 JSON 格式。");}
+  };
+  r.readAsText(file);
+};
+
+// Navigation
+$("nav").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-page]");if(!b)return;
+  document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("active",x===b));
+  document.querySelectorAll(".panel").forEach(x=>x.classList.toggle("active",x.id===b.dataset.page));
+  if(b.dataset.page==="trend")renderTrendDashboard();
+  if(b.dataset.page==="elderCheckin")renderElderCheckinBoard();
+  if(b.dataset.page==="doctor")renderDoctorSheet();
+  if(b.dataset.page==="nutrition")syncConditionChipsUI();
+});
+
+// Range tabs for Trend Dashboard
+$("rangeTabs").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-days]");if(!b)return;
+  selectedRangeDays=Number(b.dataset.days);
+  document.querySelectorAll("#rangeTabs button").forEach(x=>x.classList.toggle("active",x===b));
+  renderTrendDashboard();
+});
+
+// SVG Line Chart Helper
+function drawSVGChart({width=680,height=220,labels=[],series=[],targetLine=null,yMin=null,yMax=null,unit=""}){
+  const validPts=series.flatMap(s=>s.data.filter(v=>v!=null&&!isNaN(v)));
+  if(!validPts.length){
+    return '<div style="padding:24px 14px;text-align:center;color:#607068;background:#f4f7f5;border-radius:8px;font-size:13px">📭 此區間尚無實際登錄的數據（未填寫的日期不會自動補值）</div>';
+  }
+  let minV=yMin!==null?yMin:Math.min(...validPts,targetLine??Infinity);
+  let maxV=yMax!==null?yMax:Math.max(...validPts,targetLine??-Infinity);
+  if(minV===maxV){minV-=5;maxV+=5;}
+  const pad=(maxV-minV)*0.12;
+  minV=Math.floor(minV-pad); maxV=Math.ceil(maxV+pad);
+
+  const ml=42,mr=22,mt=16,mb=32;
+  const cw=width-ml-mr, ch=height-mt-mb;
+  const n=labels.length;
+  const xPos=i=>ml+(n<=1?cw/2:(i/(n-1))*cw);
+  const yPos=v=>mt+ch-((v-minV)/(maxV-minV))*ch;
+
+  let svg=`<svg viewBox="0 0 ${width} ${height}" style="width:100%;max-width:${width}px;height:auto;display:block">`;
+  for(let g=0;g<=4;g++){
+    const val=minV+(g/4)*(maxV-minV);
+    const y=yPos(val);
+    svg+=`<line x1="${ml}" y1="${y}" x2="${width-mr}" y2="${y}" stroke="#e5ede8" stroke-width="1"/>`;
+    svg+=`<text x="${ml-6}" y="${y+4}" text-anchor="end" font-size="11" fill="#68776f">${Math.round(val)}</text>`;
+  }
+  if(targetLine!=null&&targetLine>=minV&&targetLine<=maxV){
+    const ty=yPos(targetLine);
+    svg+=`<line x1="${ml}" y1="${ty}" x2="${width-mr}" y2="${ty}" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5,4"/>`;
+    svg+=`<text x="${width-mr}" y="${ty-4}" text-anchor="end" font-size="10" fill="#64748b">目標 ${targetLine}${unit}</text>`;
+  }
+  const step=Math.max(1,Math.ceil(n/7));
+  labels.forEach((lbl,i)=>{
+    if(i%step===0||i===n-1){
+      svg+=`<text x="${xPos(i)}" y="${height-8}" text-anchor="middle" font-size="11" fill="#68776f">${lbl.slice(5)}</text>`;
+    }
+  });
+  series.forEach(s=>{
+    let dPath="";
+    s.data.forEach((v,i)=>{
+      if(v==null||isNaN(v))return;
+      const x=xPos(i),y=yPos(v);
+      dPath+=(dPath===""?`M ${x} ${y}`:` L ${x} ${y}`);
+    });
+    if(dPath)svg+=`<path d="${dPath}" fill="none" stroke="${s.color}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>`;
+    s.data.forEach((v,i)=>{
+      if(v==null||isNaN(v))return;
+      svg+=`<circle cx="${xPos(i)}" cy="${yPos(v)}" r="4" fill="${s.color}"><title>${labels[i]} ${s.name}: ${v}${unit}</title></circle>`;
+    });
+  });
+  svg+="</svg>";
+  return svg;
+}
+
+function renderTrendDashboard(){
+  if(!data.profile)return;
+  const p=data.profile;
+  const tSys=Number(p.targetSys||135), tDia=Number(p.targetDia||85);
+  const bpFiltered=filterByDays(data.bp,selectedRangeDays).sort((a,b)=>a.date.localeCompare(b.date));
+  const dailyFiltered=filterByDays(data.daily,selectedRangeDays)
+    .filter(x=>x.weight!==null && x.weight!==undefined && String(x.weight).trim()!=="" && Number(x.weight)>0)
+    .sort((a,b)=>a.date.localeCompare(b.date));
+  const cogFiltered=filterByDays(data.cogHistory,selectedRangeDays).sort((a,b)=>a.date.localeCompare(b.date));
+  const fallFiltered=filterByDays(data.fallHistory,selectedRangeDays).sort((a,b)=>a.date.localeCompare(b.date));
+  const exFiltered=filterByDays(data.exercises,selectedRangeDays);
+
+  const bpLabels=bpFiltered.map(x=>x.date);
+  const mSysArr=bpFiltered.map(x=>x.mS??null);
+  const eSysArr=bpFiltered.map(x=>x.eS??null);
+  const avgDiaArr=bpFiltered.map(x=>{
+    const vals=[x.mD,x.eD].filter(v=>v!=null);
+    return vals.length?Math.round(vals.reduce((a,b)=>a+b,0)/vals.length):null;
+  });
+  $("bpChartContainer").innerHTML=drawSVGChart({
+    width:980,height:230,labels:bpLabels,targetLine:tSys,unit:" mmHg",
+    series:[
+      {name:"早上收縮壓",color:"#dc2626",data:mSysArr},
+      {name:"晚上收縮壓",color:"#2563eb",data:eSysArr},
+      {name:"日均舒張壓",color:"#f59e0b",data:avgDiaArr}
+    ]
+  });
+
+  const allS=bpFiltered.flatMap(x=>[x.mS,x.eS].filter(v=>v!=null));
+  const allD=bpFiltered.flatMap(x=>[x.mD,x.eD].filter(v=>v!=null));
+  let insights=[];
+  if(allS.length){
+    const avgS=Math.round(allS.reduce((a,b)=>a+b,0)/allS.length);
+    const avgD=Math.round(allD.reduce((a,b)=>a+b,0)/allD.length);
+    const maxS=Math.max(...allS), minS=Math.min(...allS);
+    $("bpChartSummary").textContent=`已登錄 ${bpFiltered.length} 天｜平均 ${avgS}/${avgD} mmHg｜收縮壓範圍 ${minS}～${maxS}`;
+
+    if(bpFiltered.length>=4){
+      const mid=Math.floor(bpFiltered.length/2);
+      const firstHalf=bpFiltered.slice(0,mid).flatMap(x=>[x.mS,x.eS].filter(v=>v!=null));
+      const secondHalf=bpFiltered.slice(mid).flatMap(x=>[x.mS,x.eS].filter(v=>v!=null));
+      if(firstHalf.length && secondHalf.length){
+        const fAvg=firstHalf.reduce((a,b)=>a+b,0)/firstHalf.length;
+        const sAvg=secondHalf.reduce((a,b)=>a+b,0)/secondHalf.length;
+        const diff=Math.round(sAvg-fAvg);
+        if(diff<=-3)insights.push(`📉 <b>血壓控制進步：</b>後半段平均收縮壓較前半段下降 <b>${Math.abs(diff)} mmHg</b>。`);
+        else if(diff>=4)insights.push(`📈 <b>血壓上升提醒：</b>後半段平均收縮壓較前半段上升 <b>${diff} mmHg</b>，建議檢視飲食鹽分、睡眠與規律服藥。`);
+        else insights.push(`➡️ <b>血壓走勢平穩：</b>前後半段平均收縮壓波動在 ${Math.abs(diff)} mmHg 內。`);
+      }
+    }
+    const paired=bpFiltered.filter(x=>x.mS!=null&&x.eS!=null);
+    if(paired.length>=3){
+      const avgSurge=Math.round(paired.reduce((a,b)=>a+(b.mS-b.eS),0)/paired.length);
+      if(avgSurge>=10)insights.push(`☀️ <b>晨間血壓偏高趨勢：</b>早上收縮壓平均比晚上高出 <b>${avgSurge} mmHg</b>，晨起下床動作宜放慢並留意保暖。`);
+    }
+  }else{
+    $("bpChartSummary").textContent="尚無血壓資料";
+  }
+
+  const wLabels=dailyFiltered.map(x=>x.date);
+  const wVals=dailyFiltered.map(x=>Number(x.weight));
+  $("weightChartContainer").innerHTML=drawSVGChart({
+    width:480,height:210,labels:wLabels,targetLine:p.targetWeight||null,unit:" kg",
+    series:[{name:"實測體重",color:"#287653",data:wVals}]
+  });
+  if(wVals.length>=2){
+    const wStart=wVals[0], wEnd=wVals[wVals.length-1];
+    const wDelta=(wEnd-wStart).toFixed(1);
+    const pct=((wEnd-wStart)/wStart)*100;
+    $("weightChartSummary").textContent=`${wStart} → ${wEnd} kg (${wDelta>0?"+"+wDelta:wDelta} kg)`;
+    if(pct<=-5)insights.push(`⚠️ <b>非預期體重減輕警訊：</b>區間體重下降達 <b>${Math.abs(pct).toFixed(1)}%</b>（${Math.abs(wDelta)} kg），建議門診評估。`);
+    else if(wEnd-wStart>=2&&selectedRangeDays<=14&&selectedRangeDays>0)insights.push(`⚠️ <b>短期體重快速增加：</b>近期體重增加 <b>${wDelta} kg</b>，若有下肢水腫或喘促，請留意水分滯留。`);
+  }else{
+    $("weightChartSummary").textContent=wVals.length?`已登錄 1 筆：${wVals[0]} kg`:"尚無實測體重資料";
+  }
+
+  const cfDates=[...new Set([...cogFiltered.map(x=>x.date),...fallFiltered.map(x=>x.date)])].sort();
+  const cogMap=Object.fromEntries(cogFiltered.map(x=>[x.date,x.score]));
+  const fallMap=Object.fromEntries(fallFiltered.map(x=>[x.date,x.score]));
+  $("cogFallChartContainer").innerHTML=drawSVGChart({
+    width:480,height:210,labels:cfDates,yMin:0,
+    series:[
+      {name:"認知得分",color:"#7c3aed",data:cfDates.map(d=>cogMap[d]??null)},
+      {name:"跌倒風險分數",color:"#d97706",data:cfDates.map(d=>fallMap[d]??null)}
+    ]
+  });
+  $("cogFallSummary").textContent=`認知 ${cogFiltered.length} 次｜跌倒評估 ${fallFiltered.length} 次`;
+
+  const totalExMin=exFiltered.reduce((a,b)=>a+Number(b.minutes||0),0);
+  if(totalExMin>0)insights.push(`🏃 <b>區間運動累積：</b>共運動 <b>${exFiltered.length} 次</b>、合計 <b>${totalExMin} 分鐘</b>。`);
+
+  $("trendInsights").innerHTML=insights.length
+    ?insights.join("<br>")
+    :"目前此時間區間尚無多筆連續數據。系統不會自動填入任何假數值，請於各分頁輸入實際測量結果後，此處即會即時呈現趨勢分析。";
+
+  const avgS=allS.length?Math.round(allS.reduce((a,b)=>a+b,0)/allS.length):"—";
+  const avgD=allD.length?Math.round(allD.reduce((a,b)=>a+b,0)/allD.length):"—";
+  let passCnt=0,totCnt=0;
+  bpFiltered.forEach(x=>{
+    if(x.mS!=null){totCnt++;if(x.mS<tSys&&x.mD<tDia)passCnt++;}
+    if(x.eS!=null){totCnt++;if(x.eS<tSys&&x.eD<tDia)passCnt++;}
+  });
+  const avgCog=cogFiltered.length?(cogFiltered.reduce((a,b)=>a+b.score,0)/cogFiltered.length).toFixed(1)+" / 3 分":"—";
+
+  $("periodStatsTable").innerHTML=`
+    <table>
+      <thead><tr><th>追蹤指標</th><th>實際登錄筆數</th><th>區間平均值／總量</th><th>趨勢狀態備註</th></tr></thead>
+      <tbody>
+        <tr><td><b>早晚血壓</b></td><td>${bpFiltered.length} 天（${totCnt} 次）</td><td>${totCnt?`${avgS}/${avgD} mmHg`:"尚未登錄"}</td><td>${totCnt?`達標率 ${Math.round(passCnt/totCnt*100)}%（目標 &lt; ${tSys}/${tDia}）`:"無未填自動補值"}</td></tr>
+        <tr><td><b>體重變化</b></td><td>${wVals.length} 筆</td><td>${wVals.length?(wVals.reduce((a,b)=>a+b,0)/wVals.length).toFixed(1)+" kg":"尚未登錄"}</td><td>${wVals.length>=2?`首尾變化 ${(wVals[wVals.length-1]-wVals[0]).toFixed(1)} kg`:"需至少兩筆實測比對"}</td></tr>
+        <tr><td><b>運動復能</b></td><td>${exFiltered.length} 次</td><td>${exFiltered.length?`累積 ${totalExMin} 分鐘`:"尚未登錄"}</td><td>衛福部建議長者每週累積 150 分鐘中等強度活動</td></tr>
+        <tr><td><b>認知記憶</b></td><td>${cogFiltered.length} 次</td><td>${avgCog}</td><td>完成測驗後自動記錄當日得分</td></tr>
+      </tbody>
+    </table>`;
+}
+
+// === 2. 長輩圖卡打卡報平安 ===
+$("checkinDate").value=today();
+document.querySelectorAll(".big-choice-grid").forEach(grid=>{
+  grid.addEventListener("click",e=>{
+    const btn=e.target.closest(".big-choice");if(!btn)return;
+    grid.querySelectorAll(".big-choice").forEach(b=>b.classList.remove("selected"));
+    btn.classList.add("selected");
+  });
+});
+
+function getSelectedCheckinValues(){
+  const getVal=grp=>{
+    const el=document.querySelector(`.big-choice-grid[data-group="${grp}"] .big-choice.selected`);
+    return el?{val:el.dataset.val,score:Number(el.dataset.score||3)}:{val:"",score:3};
+  };
+  return {mood:getVal("mood"),med:getVal("med"),meal:getVal("meal"),body:getVal("body")};
+}
+
+$("submitElderCheckin").onclick=()=>{
+  const date=$("checkinDate").value||today();
+  const sel=getSelectedCheckinValues();
+  const note=$("checkinNote").value.trim();
+  const entry={
+    date,mood:sel.mood.val,moodScore:sel.mood.score,
+    med:sel.med.val,meal:sel.meal.val,body:sel.body.val,note
+  };
+  const idx=data.checkins.findIndex(x=>x.date===date);
+  if(idx>=0)data.checkins[idx]=entry;
+  else data.checkins.unshift(entry);
+
+  const summaryText=`[長輩圖卡打卡] 心情：${entry.mood}｜用藥：${entry.med}｜飲食：${entry.meal}｜活動：${entry.body}${note?"｜留言："+note:""}`;
+  data.daily.unshift({id:Date.now(),date,weight:null,temp:"",sleep:"良好",note:summaryText});
+  data.emotions.unshift({date,mood:entry.moodScore,text:`${entry.mood}${note?"："+note:""}`});
+
+  save();
+  $("checkinNote").value="";
+  renderDaily();renderEmotionHistory();showProfile();
+  $("checkinFeedback").innerHTML=`<div class="notice success" style="font-size:16px">🎉 <b>${date} 打卡完成！</b>已同步寫入每日健康與心情追蹤，下方的 LINE 報平安訊息也已更新。</div>`;
+};
+
+function renderElderCheckinBoard(){
+  if(!data.profile)return;
+  const p=data.profile, tSys=p.targetSys||135, tDia=p.targetDia||85;
+  const days=[];
+  for(let i=6;i>=0;i--)days.push(daysAgoStr(i));
+  const checkinDates=new Set(data.checkins.map(x=>x.date));
+  $("stampBoard").innerHTML=days.map(d=>{
+    const done=checkinDates.has(d);
+    return `<div class="stamp-day ${done?"done":""}">
+      <div>${d.slice(5)}</div>
+      <div style="font-size:20px;margin-top:2px">${done?"💮":"⬜"}</div>
+      <div>${done?"已報平安":"未打卡"}</div>
+    </div>`;
+  }).join("");
+
+  const latest=[...data.checkins].sort((a,b)=>b.date.localeCompare(a.date))[0];
+  const bp7=filterByDays(data.bp,7);
+  const s7=bp7.flatMap(x=>[x.mS,x.eS].filter(v=>v!=null));
+  const d7=bp7.flatMap(x=>[x.mD,x.eD].filter(v=>v!=null));
+  const avgBP7=s7.length?`${Math.round(s7.reduce((a,b)=>a+b,0)/s7.length)}/${Math.round(d7.reduce((a,b)=>a+b,0)/d7.length)} mmHg（本週已量 ${bp7.length} 天）`:"本週尚未量測";
+  const ex7=filterByDays(data.exercises,7).reduce((a,b)=>a+Number(b.minutes||0),0);
+
+  let msg=`【長輩每日平安與健康快報】📅 ${latest?latest.date:today()}\n`;
+  if(latest){
+    msg+=`• 今日精神心情：${latest.mood}\n`;
+    msg+=`• 今日吃藥情況：${latest.med}\n`;
+    msg+=`• 吃飯喝水狀況：${latest.meal}\n`;
+    msg+=`• 身體活動感覺：${latest.body}\n`;
+    if(latest.note)msg+=`• 長輩小留言：「${latest.note}」\n`;
+  }else{
+    msg+=`• 今日尚未進行圖卡打卡（點擊上方「完成今日打卡」即可自動帶入）\n`;
+  }
+  msg+=`──────────────\n`;
+  msg+=`📊 近 7 日長期追蹤摘要：\n`;
+  msg+=`• 平均血壓：${avgBP7}（目標 < ${tSys}/${tDia}）\n`;
+  msg+=`• 累積運動：${ex7} 分鐘｜目前體重：${getLatestWeight()} kg`;
+
+  $("lineFamilyCard").textContent=msg;
+}
+
+$("copyLineMsgBtn").onclick=()=>{
+  navigator.clipboard?.writeText($("lineFamilyCard").textContent);
+  alert("已複製報平安卡片文字，可直接貼上 LINE 傳給家人！");
+};
+$("speakCheckinBtn").onclick=()=>{
+  if(!("speechSynthesis" in window)){alert("此瀏覽器不支援語音朗讀功能");return;}
+  window.speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance($("lineFamilyCard").textContent.replace(/[•─📊📅]/g,""));
+  u.lang="zh-TW";u.rate=0.9;
+  window.speechSynthesis.speak(u);
+};
+
+// === 8. 升級版：個人化飲食營養評估引擎 ===
+$("foodDate").value=today();
+$("analyzeFood").onclick=()=>{
+  const date=$("foodDate").value||today();
+  const t=$("food").value.trim();
+  const water=$("waterIntake").value;
+  const appetite=$("mealAppetite").value;
+  if(!t){alert("請先輸入今日餐點內容");return;}
+
+  const p=data.profile||{};
+  const conds=p.conditions||[];
+  const latestW=getLatestWeight();
+  const currentBMI=Number(bmi(p.height,latestW))||0;
+  const medNames=data.medList.map(m=>`${m.name} ${m.generic} ${m.category}`.toLowerCase()).join(" ");
+
+  // Food content pattern detectors
+  const hasHighSodium=/鹹|滷肉|肉鬆|醬瓜|豆腐乳|泡麵|醃|加工|香腸|火腿|罐頭|鹹魚|榨菜|貢丸|火鍋湯|濃湯|醬油膏|沙茶/.test(t);
+  const hasHighSugar=/白稀飯|白粥|白吐司|甜麵包|蛋糕|餅乾|含糖|手搖|汽水|果汁|紅豆湯|綠豆湯|糯米|油飯|炒飯|炒麵|乾麵|勾芡|燴飯|甜甜圈|包子|饅頭/.test(t);
+  const hasLowGI=/糙米|五穀|燕麥|地瓜|南瓜|全麥|藜麥|十穀/.test(t);
+  const hasHighFat=/炸|控肉|五花肉|豬腳|雞皮|肥肉|培根|酥皮|蔥油餅|煎餃|鍋貼|奶油|美乃滋/.test(t);
+  const hasHighPurine=/內臟|豬肝|腰子|大腸|海鮮|蝦|蟹|蛤蜊|牡蠣|小魚乾|吻仔魚|濃肉湯|火鍋湯|啤酒|香菇|蘆筍/.test(t);
+  const hasHighPotassiumPhosphorus=/香蕉|奇異果|柳丁|番茄|菠菜|地瓜葉|空心菜|堅果|花生|芝麻|全穀|糙米|五穀|牛奶|起司|加工/.test(t);
+  const hasHardChew=/堅果|花生|魷魚|牛筋|硬芭樂|甘蔗|炸排骨|炸雞|玉米粒/.test(t);
+  const hasRefluxTrigger=/咖啡|濃茶|辣椒|麻辣|酸|檸檬|鳳梨|巧克力|薄荷|炸|甜食|稀飯/.test(t);
+  const hasGrapefruit=/葡萄柚|柚子/.test(t);
+  const hasDarkLeafyK=/菠菜|地瓜葉|青江菜|花椰菜|芥藍|空心菜/.test(t);
+
+  const hasVeg=/青菜|蔬菜|水果|花椰|菠菜|高麗菜|大白菜|絲瓜|冬瓜|苦瓜|蘿蔔|蘋果|芭樂|木瓜|小番茄|菇/.test(t);
+  const hasProtein=/魚|蛋|肉|豆腐|豆漿|豆干|毛豆|牛奶|優格|雞|豬里肌|蝦/.test(t);
+
+  let conflicts=[];   // 不適合／需警戒的衝突點
+  let cautions=[];    // 需微調注意的項目
+  let goodPoints=[];  // 符合需求的好表現
+  let tailoredPlan=[]; // 下方專業個人化建議清單
+
+  // 1. General senior baseline check
+  if(hasProtein) goodPoints.push("餐點有包含蛋白質來源（豆魚蛋肉奶），有助維持長者肌肉量。");
+  else{
+    cautions.push("今日餐點較缺乏優質蛋白質，長者容易肌肉流失。");
+    tailoredPlan.push("<b>【肌力與蛋白質補充建議】</b>高齡者每日每公斤體重約需 1.0～1.2 克蛋白質。建議每餐至少攝取「一掌心」好消化的蛋白質，如清蒸魚、水煮蛋／蒸蛋、嫩豆腐、無糖豆漿或去皮雞腿肉。");
+  }
+
+  if(hasVeg) goodPoints.push("有攝取蔬菜或水果，有助腸道蠕動與微量營養素。");
+  else{
+    cautions.push("今日蔬果份量明顯不足，容易引起長者便祕與血壓波動。");
+    tailoredPlan.push("<b>【膳食纖維與防便祕建議】</b>建議午餐與晚餐各搭配半碗至一碗「煮軟的葉菜或瓜果類」（如絲瓜、冬瓜、大白菜、嫩菠菜），既能穩定餐後血糖又能幫助排便。");
+  }
+
+  // 2. Chronic disease & body-specific evaluation
+  if(conds.includes("高血壓")){
+    if(hasHighSodium){
+      conflicts.push("<b>[高血壓不適配提醒]</b> 今日餐點含有高鈉食物（如肉鬆、醬瓜、滷汁、丸類或加工品），容易造成水分滯留與血壓升高。");
+      tailoredPlan.push("<b>【高血壓得舒（DASH）飲食調整】</b>請減少配稀飯的醃漬醬瓜與肉鬆，改以「蔥花蒸蛋、涼拌嫩豆腐、毛豆」替代；喝湯不喝完（湯底鈉含量最高），烹調多用蔥、薑、蒜、檸檬替代醬油與鹽。");
+    }else{
+      goodPoints.push("符合高血壓低鈉原則，未見明顯重鹹加工食品。");
+    }
+  }
+
+  if(conds.includes("糖尿病／血糖偏高")){
+    if(hasHighSugar){
+      conflicts.push("<b>[糖尿病不適配提醒]</b> 餐點中出現高升糖指數（高 GI）精緻澱粉或勾芡／甜食（如白稀飯、炒麵、乾麵、甜湯），容易讓長者飯後血糖快速飆升。");
+      tailoredPlan.push("<b>【糖尿病穩糖進食順序與替換】</b>① 進食順序改為「先吃菜 → 再吃魚肉蛋豆 → 最後吃澱粉」；② 白稀飯與白麵條升糖極快，建議改為「糙米飯、地瓜、南瓜或全麥饅頭（半顆）」，且每餐澱粉控制在半碗至八分滿。");
+    }else if(hasLowGI){
+      goodPoints.push("選用了糙米、地瓜或燕麥等低升糖全穀雜糧，非常適合血糖控制！");
+    }
+  }
+
+  if(conds.includes("高血脂／心血管疾病")){
+    if(hasHighFat){
+      conflicts.push("<b>[高血脂／心血管不適配提醒]</b> 餐點含油炸物、肥肉或高飽和脂肪（如控肉、炸排骨、雞皮），可能推升低密度膽固醇（LDL）。");
+      tailoredPlan.push("<b>【護心降血脂烹調建議】</b>將紅肉與油炸主菜替換為「清蒸魚（鯖魚、鮭魚、鯛魚富含 Omega-3）、去皮雞肉或黃豆製品」，烹調油選用橄欖油、苦茶油或芥花油。");
+    }
+  }
+
+  if(conds.includes("慢性腎臟病（需限磷鉀／蛋白）")){
+    if(hasHighPotassiumPhosphorus || hasHighSodium){
+      conflicts.push("<b>[慢性腎臟病重要警訊]</b> 餐點包含高鉀蔬果（如香蕉、奇異果、深綠葉菜未川燙）或高磷食物（如全穀雜糧、堅果、奶類、加工丸類），對腎臟病長者可能造成血鉀或血磷過高。");
+      tailoredPlan.push("<b>【腎臟病專屬飲食調整】</b>① 蔬菜務必先「切小段川燙撈起」再油炒（可去除約 30～50% 鉀離子），切忌喝菜湯與肉湯；② 主食改以「白米飯、冬粉、米粉」等低磷澱粉為主，避免糙米、堅果與加工食品；③ 蛋白質需依醫師指示控制總量，並優先選用魚、蛋、肉等高生物價蛋白。");
+    }
+  }
+
+  if(conds.includes("痛風／高尿酸")){
+    if(hasHighPurine){
+      conflicts.push("<b>[痛風／高尿酸不適配提醒]</b> 餐點出現高普林食材（如內臟、帶殼海鮮、小魚乾、濃肉湯或香菇），可能誘發急性關節痛風發作。");
+      tailoredPlan.push("<b>【痛風低普林與飲水建議】</b>痛風長者蛋白質來源建議優先選擇「雞蛋、低脂乳品、豆腐（適量的豆製品不會誘發痛風）」及一般魚肉，避免濃縮高湯與內臟；若無心腎限水醫囑，每日建議分次飲水 1500～2000 ml 幫助尿酸排出。");
+    }
+  }
+
+  if(conds.includes("肌少症／體力衰弱") || (currentBMI>0 && currentBMI<20) || appetite==="只吃一半／胃口較差"){
+    cautions.push(`長者目前有肌少症需求、偏瘦（BMI ${currentBMI||"—"}）或進食量偏少，需防範熱量與蛋白質不足。`);
+    tailoredPlan.push("<b>【防肌少症與少量多餐高營養策略】</b>若正餐吃不下，切勿只喝清粥或湯水！建議採「三正餐＋兩點心」，點心可補充「無糖／微糖豆漿加黑芝麻粉、優格、蒸蛋、起司片或高蛋白營養品」，把有限的胃口留給高密度營養食物。");
+  }
+
+  if(conds.includes("骨質疏鬆")){
+    if(!/牛奶|優格|起司|小魚乾|黑芝麻|板豆腐|豆干/.test(t)){
+      cautions.push("骨質疏鬆長者今日餐點中較少見高鈣食物。");
+      tailoredPlan.push("<b>【骨質疏鬆補鈣與維生素 D 建議】</b>建議每日早晚各補充一份高鈣食物（如 240ml 鮮奶／無糖優格、兩格板豆腐或一湯匙黑芝麻），並於上午 10 點前或下午 4 點後溫和日曬 15 分鐘促進維生素 D 合成。");
+    }
+  }
+
+  if(conds.includes("牙口不佳／吞嚥較慢")){
+    if(hasHardChew){
+      conflicts.push("<b>[牙口與吞嚥安全提醒]</b> 餐點含有堅果、油炸硬物、玉米粒或帶筋食材，牙口不佳的長者容易咀嚼不完全或嗆咳。");
+      tailoredPlan.push("<b>【高齡質地調整（軟質易吞）建議】</b>食材可切小丁、燉煮至用舌頭或牙齦即可壓碎的軟度（如瓜仔肉燥、蒸蛋、魚片粥、燉冬瓜）；若喝水容易嗆到，可請教語言治療師或使用食物增稠劑。");
+    }
+  }
+
+  if(conds.includes("胃食道逆流／腸胃敏感")){
+    if(hasRefluxTrigger){
+      cautions.push("餐點含有咖啡、濃茶、甜食、油炸或湯水過多的稀飯，容易刺激胃酸逆流。");
+      tailoredPlan.push("<b>【護胃與防逆流進食原則】</b>採「乾濕分離」進食法（先吃固體食物，隔 30 分鐘再喝湯水），避免湯泡飯與過多稀飯；晚餐七分飽即可，飯後 2 小時內避免平躺。");
+    }
+  }
+
+  // 3. Drug-Food interaction check based on medList!
+  if(hasGrapefruit && /amlodipine|脈優|nifedipine|冠達悅|atorvastatin|立普妥|rosuvastatin|冠脂妥|simvastatin/.test(medNames)){
+    conflicts.push("<b>[藥食交互作用警告]</b> 長者用藥清單中含有鈣離子阻斷劑降壓藥或降血脂藥，<b>切勿食用葡萄柚或柚子</b>，以免抑制藥物代謝導致血壓過低或肌肉損傷！");
+  }
+  if(hasDarkLeafyK && /warfarin|可邁丁|歐服寧/.test(medNames)){
+    conflicts.push("<b>[抗凝血劑藥食提醒]</b> 長者正在服用 Warfarin 抗凝血劑，深綠色蔬菜富含維生素 K，請保持「每日攝取量穩定」，切勿某幾天突然吃大量深綠蔬菜或完全不吃。");
+  }
+
+  // 4. Water intake check
+  if(water==="偏少（低於 800ml）" && !conds.includes("慢性腎臟病（需限磷鉀／蛋白）")){
+    cautions.push("今日飲水量偏少，長者口渴中樞退化，缺水易引起頭暈、泌尿道感染、便祕與血液濃稠。");
+    tailoredPlan.push("<b>【長輩分次補水技巧】</b>建議準備一個 500ml 有刻度的水壺，早上、下午各喝完一壺（每次 2～3 口小口慢飲），傍晚 6 點後減少喝水以避免半夜頻尿跌倒。");
+  }
+
+  // Determine overall suitability grade
+  let grade="✅ 非常適合今日身體需求", badgeCls="", boxCls="";
+  if(conflicts.length>0){
+    grade="⚠️ 部分餐點與慢性病需求衝突（建議調整）";
+    badgeCls="high";
+    boxCls="warning";
+  }else if(cautions.length>0){
+    grade="💡 整體尚可，但有營養缺口可再優化";
+    badgeCls="warn";
+    boxCls="";
+  }
+
+  if(!tailoredPlan.length){
+    tailoredPlan.push("今日餐點與長輩目前的慢性病及身體狀況相當契合！建議繼續維持「少油少鹽、每餐有菜有蛋白、細嚼慢嚥」的良好習慣。");
+  }
+
+  data.foods.unshift({
+    date,text:t,water,appetite,
+    suitability:grade,
+    badgeCls,
+    conflictsCount:conflicts.length,
+    cautionsCount:cautions.length
+  });
+  save();
+  $("food").value="";
+  renderFoodHistory();
+
+  $("foodResult").innerHTML=`
+    <div class="notice ${boxCls}" style="margin-top:14px">
+      <div class="inline" style="justify-content:space-between">
+        <strong style="font-size:17px">📋 今日餐點適配評估結果：${grade}</strong>
+        <span class="muted">參考條件：${conds.length?conds.join("、"):"一般高齡保健"}（BMI ${currentBMI||"—"}）</span>
+      </div>
+
+      ${conflicts.length?`<div style="margin-top:8px;color:#8b2118"><strong>🚨 針對慢病／用藥的不適配提醒：</strong><ul>${conflicts.map(x=>`<li>${x}</li>`).join("")}</ul></div>`:""}
+      ${cautions.length?`<div style="margin-top:8px;color:#765000"><strong>⚡ 營養均衡與身體需求提醒：</strong><ul>${cautions.map(x=>`<li>${x}</li>`).join("")}</ul></div>`:""}
+      ${goodPoints.length?`<div style="margin-top:8px;color:#216e43"><strong>👍 符合健康原則的亮點：</strong><ul>${goodPoints.map(x=>`<li>${x}</li>`).join("")}</ul></div>`:""}
+
+      <div class="diet-advice-box">
+        <h4>🩺 營養師級個人化餐點調整與專業建議</h4>
+        <ul style="margin:0;padding-left:20px">
+          ${tailoredPlan.map(x=>`<li style="margin-bottom:6px">${x}</li>`).join("")}
+        </ul>
+      </div>
+    </div>`;
+};
+
+function renderFoodHistory(){
+  const sorted=[...data.foods].sort((a,b)=>b.date.localeCompare(a.date));
+  $("foodHistoryList").innerHTML=sorted.map(x=>`
+    <div class="record">
+      <div class="inline" style="justify-content:space-between">
+        <div><b>${x.date}</b> <span class="badge ${x.badgeCls||""}">${escapeHTML(x.suitability||"已評估")}</span></div>
+        <span class="muted">飲水：${escapeHTML(x.water||"—")}｜食慾：${escapeHTML(x.appetite||"—")}</span>
+      </div>
+      <div style="margin-top:4px">${escapeHTML(x.text)}</div>
+    </div>`).join("")||'<p class="muted">尚無飲食紀錄。</p>';
+}
+
+// === 9. 升級版：擴充長者慢病用藥庫（32 種常見藥物＋詳細作用與注意事項） ===
+const medicineDB=[
+  // 高血壓
+  {name:"脈優",aliases:["Norvasc","Amlodipine"],category:"高血壓",generic:"Amlodipine（鈣離子通道阻斷劑）",action:"擴張周邊與冠狀動脈血管，降低周邊血管阻力，使血壓平穩下降並減少心臟做工。",caution:"常見副作用為腳踝水腫、臉潮紅或輕微頭暈；變換姿勢（如起床）動作宜放慢，切勿併服葡萄柚汁。"},
+  {name:"可悅您",aliases:["Cozaar","Losartan"],category:"高血壓",generic:"Losartan（血管張力素 II 受體阻斷劑 ARB）",action:"阻斷血管收縮素作用，使血管放鬆降血壓，同時具有減少蛋白尿、保護腎臟與心臟的功能。",caution:"可能引起頭暈或血鉀升高；定期回診需抽血追蹤腎功能與電解質，不可自行停藥。"},
+  {name:"得安穩",aliases:["Diovan","Valsartan"],category:"高血壓",generic:"Valsartan（血管張力素 II 受體阻斷劑 ARB）",action:"抑制血管收縮與醛固酮分泌，有效降低血壓並減輕心臟衰竭患者的住院風險。",caution:"初服或調整劑量時留意姿勢性低血壓（起身頭暈），避免過量攝取高鉀低鈉鹽。"},
+  {name:"易安穩",aliases:["Exforge","Amlodipine + Valsartan"],category:"高血壓",generic:"Amlodipine + Valsartan（複方降血壓藥）",action:"結合鈣離子阻斷劑與 ARB 雙重機轉，從兩條路徑放鬆血管，適合單一藥物控制不足的高血壓長者。",caution:"複方降壓效果較強，請每天固定時間測量早晚血壓，若收縮壓持續低於 100 mmHg 應諮詢醫師。"},
+  {name:"冠達悅歐樂",aliases:["Adalat OROS","Nifedipine"],category:"高血壓",generic:"Nifedipine GITS（長效型鈣離子阻斷劑）",action:"24 小時緩慢釋放藥效，持續擴張血管以控制高血壓及預防心絞痛發作。",caution:"<b>整顆吞服不可剝半或磨粉</b>（會導致藥效瞬間釋放引發嚴重低血壓）；空藥殼隨糞便排出屬正常現象。"},
+  {name:"必賴克婁／利尿劑（納催離）",aliases:["Natrilix","Indapamide"],category:"高血壓",generic:"Indapamide（類噻嗪利尿劑）",action:"促進腎臟排出多餘的鈉離子與水分，減少血管內體液容積，進而降低血壓。",caution:"建議於「早上服用」，避免晚上服用造成半夜頻尿影響睡眠或起夜跌倒；留意血鉀與血鈉變化。"},
+
+  // 糖尿病
+  {name:"庫魯化／泌樂寬",aliases:["Glucophage","Metformin"],category:"糖尿病",generic:"Metformin（雙胍類降血糖藥）",action:"抑制肝臟過度製造葡萄糖，並提高肌肉與脂肪組織對胰島素的敏感度，穩定空腹與飯後血糖，較不會單獨引起低血糖。",caution:"建議「隨餐或飯後立即服用」以減少腹脹、噁心或腹瀉；若需進行注射含碘顯影劑的電腦斷層檢查，務必提前告知醫師評估暫停服用。"},
+  {name:"糖漸平",aliases:["Trajenta","Linagliptin"],category:"糖尿病",generic:"Linagliptin（DPP-4 抑制劑）",action:"延長體內腸泌素作用，在進食血糖升高時促進胰島素分泌並抑制升糖素，對腎功能不全長者安全性高、無需依腎功能調整劑量。",caution:"低血糖風險極低，但若併用胰島素或磺醯脲類藥物時仍需留意冒冷汗、手抖等低血糖徵兆。"},
+  {name:"佳糖維",aliases:["Januvia","Sitagliptin"],category:"糖尿病",generic:"Sitagliptin（DPP-4 抑制劑）",action:"透過增強腸泌素活性，協助身體在用餐後自然調節胰島素分泌，平穩控制飯後血糖。",caution:"腎功能較差的長者需由醫師調整劑量；若出現持續劇烈腹痛請立即就醫。"},
+  {name:"恩排糖",aliases:["Jardiance","Empagliflozin"],category:"糖尿病",generic:"Empagliflozin（SGLT2 抑制劑・排糖藥）",action:"抑制腎小管對葡萄糖的再吸收，讓多餘糖分隨尿液排出；同時具備顯著的保護心臟衰竭與延緩慢性腎病惡化作用。",caution:"因糖分從尿液排出，長輩務必「多喝水、注意會陰部清潔」以預防泌尿道或生殖器黴菌感染；脫水或禁食手術前需停藥。"},
+  {name:"福適佳",aliases:["Forxiga","Dapagliflozin"],category:"糖尿病",generic:"Dapagliflozin（SGLT2 抑制劑・排糖藥）",action:"促進尿糖排出以降低血糖與體重，臨床上也廣泛用於治療慢性心臟衰竭及慢性腎臟病。",caution:"留意足夠水分補充及泌尿道清潔；若出現虛弱、噁心、呼吸急促等酮酸中毒徵象應就醫。"},
+  {name:"瑪爾胰",aliases:["Amaryl","Glimepiride"],category:"糖尿病",generic:"Glimepiride（磺醯脲類促胰島素分泌劑）",action:"直接刺激胰臟貝他細胞分泌胰島素，降血糖效力強。",caution:"<b>長者需特別防範低血糖！</b>務必於「早餐前或隨第一口正餐」服用，服藥後若未進食或延誤用餐極易發生危險低血糖。"},
+  {name:"糖祿",aliases:["Glucobay","Acarbose"],category:"糖尿病",generic:"Acarbose（α-葡萄糖苷酶抑制劑）",action:"延緩腸道將澱粉與雙醣分解為葡萄糖的速度，專門平緩飯後血糖急劇上升。",caution:"需「隨第一口飯一起咬碎吞服」才有效；常見副作用為放屁增多或腹脹；若發生低血糖必須服用「純葡萄糖錠／糖水」，吃一般蔗糖或餅乾會因吸收被阻斷而無效。"},
+
+  // 心臟病與抗凝血
+  {name:"康肯",aliases:["Concor","Bisoprolol"],category:"心臟病與抗凝血",generic:"Bisoprolol（選擇性乙型阻斷劑）",action:"減慢心跳速率、降低心肌耗氧量並緩和血壓，廣泛用於心臟衰竭、冠心病、心律不整及高血壓。",caution:"每日量測脈搏與血壓，若心跳低於每分鐘 50 下或明顯頭暈無力請回診；<b>絕對不可自行突然停藥</b>，以免引發反彈性心絞痛。"},
+  {name:"達利全",aliases:["Dilatrend","Carvedilol"],category:"心臟病與抗凝血",generic:"Carvedilol（α/β 阻斷劑）",action:"同時減緩心跳與擴張血管，改善心臟衰竭患者的幫浦功能並降低心血管死亡率。",caution:"建議隨餐服用以減緩吸收速度、降低姿勢性頭暈；不可自行突然停藥。"},
+  {name:"阿斯匹靈（伯基）",aliases:["Bokey","Aspirin"],category:"心臟病與抗凝血",generic:"Aspirin 低劑量 100mg（抗血小板藥）",action:"抑制血小板凝集，預防動脈血栓形成，用於預防心肌梗塞及缺血性腦中風復發。",caution:"可能刺激胃黏膜或增加出血風險，若出現解黑便、胃痛、牙齦易出血或拔牙手術前，請告知醫師。"},
+  {name:"保栓通",aliases:["Plavix","Clopidogrel"],category:"心臟病與抗凝血",generic:"Clopidogrel（抗血小板藥）",action:"阻斷血小板表面 ADP 受體，防止血管支架內血栓、心肌梗塞或腦中風發生，對胃部刺激較阿斯匹靈小。",caution:"放過心臟支架的長者切勿擅自停藥！留意異常瘀青、流鼻血或黑便，侵入性檢查或拔牙前需與心臟科醫師討論。"},
+  {name:"艾必克凝",aliases:["Eliquis","Apixaban"],category:"心臟病與抗凝血",generic:"Apixaban（新型口服抗凝血劑 NOAC）",action:"抑制凝血因子 Xa，預防心房顫動長者心臟內產生血栓進而引發腦中風，或治療深層靜脈栓塞。",caution:"需每天固定早晚各服一次（不可自行減量或漏服）；出血風險較高，長輩居家務必防跌倒，撞到頭部即使無外傷也應就醫檢查。"},
+  {name:"拜瑞妥",aliases:["Xarelto","Rivaroxaban"],category:"心臟病與抗凝血",generic:"Rivaroxaban（新型口服抗凝血劑 NOAC）",action:"直接抑制凝血因子 Xa，用於心房顫動預防中風及靜脈血栓防治。",caution:"15mg 與 20mg 劑型<b>必須隨餐服用</b>吸收率才會足夠；留意血尿、黑便或不明瘀青，拔牙手術前需提前告知醫師。"},
+  {name:"耐絞寧（救心舌下錠）",aliases:["Nitrostat","Nitroglycerin NTG"],category:"心臟病與抗凝血",generic:"Nitroglycerin（硝酸甘油舌下含片）",action:"緊急擴張冠狀動脈、增加心肌血流供應，用於急性心絞痛或胸悶發作時的急救。",caution:"發作時<b>務必坐下或躺下</b>再將 1 顆含於舌下（站著含服極易因血壓驟降暈倒）；若含服 1 顆 5 分鐘未緩解，可含第 2 顆並立即撥打 119；避光原瓶保存，開封後 6 個月效價可能遞減。"},
+
+  // 高血脂
+  {name:"立普妥",aliases:["Lipitor","Atorvastatin"],category:"高血脂",generic:"Atorvastatin（他汀類 Statin 降血脂藥）",action:"抑制肝臟膽固醇合成酵素，顯著降低血液中的壞膽固醇（LDL-C）與三酸甘油酯，穩定血管斑塊。",caution:"若出現不明原因的對稱性肌肉痠痛、無力或尿液呈深茶色，應立即停藥就醫檢查肌酸激酶；避免飲用大量葡萄柚汁。"},
+  {name:"冠脂妥",aliases:["Crestor","Rosuvastatin"],category:"高血脂",generic:"Rosuvastatin（強效他汀類降血脂藥）",action:"強力降低壞膽固醇（LDL-C）並略微提升好膽固醇（HDL-C），減少心血管事件風險。",caution:"留意不明原因肌肉疼痛無力；與制酸劑（胃藥）需間隔至少 2 小時服用以免影響吸收。"},
+  {name:"怡妥錠",aliases:["Ezetrol","Ezetimibe"],category:"高血脂",generic:"Ezetimibe（膽固醇吸收抑制劑）",action:"在小腸刷狀緣抑制飲食與膽汁中的膽固醇吸收，常與他汀類藥物併用達到雙重降脂效果。",caution:"副作用少且溫和，可於一天中任一時間空腹或隨餐服用。"},
+
+  // 骨鬆與關節
+  {name:"福善美",aliases:["Fosamax Plus","Alendronate"],category:"骨鬆與關節",generic:"Alendronate（雙磷酸鹽類骨鬆藥）",action:"抑制破骨細胞活性、減少骨質流失並增加骨密度，降低脊椎與髖部骨折風險。",caution:"<b>極重要服法：</b>每週一次早上空腹配 200ml 以上「純白開水」整顆吞服，服藥後<b>保持上半身直立（坐或站）至少 30 分鐘</b>且不可進食，以免嚴重灼傷食道！"},
+  {name:"鈣穩",aliases:["Evista","Raloxifene"],category:"骨鬆與關節",generic:"Raloxifene（選擇性雌激素受體調節劑）",action:"模擬雌激素在骨骼的保護作用，抑制骨質流失，適用於停經後婦女骨質疏鬆症。",caution:"若需長途搭機、搭車或手術後長期臥床，可能增加下肢靜脈血栓風險，需提前與醫師討論暫停。"},
+  {name:"普拿疼（乙醯胺酚）",aliases:["Panadol","Acetaminophen"],category:"骨鬆與關節",generic:"Acetaminophen（非鴉片類止痛退燒藥）",action:"作用於中樞神經抑制疼痛傳導並調節體溫，緩解長者退化性關節痠痛或頭痛，不傷胃也不影響腎功能。",caution:"成人每日總劑量不可超過 4000mg（通常為 8 顆 500mg），注意勿與市售綜合感冒藥重複服用以免過量傷肝。"},
+  {name:"希樂葆",aliases:["Celebrex","Celecoxib"],category:"骨鬆與關節",generic:"Celecoxib（COX-2 選擇性非類固醇消炎止痛藥）",action:"針對發炎部位抑制前列腺素生成，減輕退化性關節炎的紅腫熱痛，對胃腸道潰瘍的刺激比傳統止痛藥低。",caution:"長期大量服用仍可能影響腎功能或使血壓微幅上升，有心血管病史或慢性腎病長者宜按醫囑短期或最低有效劑量使用。"},
+
+  // 腸胃與攝護腺與助眠
+  {name:"耐適恩",aliases:["Nexium","Esomeprazole"],category:"腸胃與攝護腺",generic:"Esomeprazole（質子幫浦抑制劑 PPI）",action:"強力抑制胃壁細胞分泌胃酸，治療胃食道逆流、胃潰瘍及預防長期服用阿斯匹靈引起的胃部損傷。",caution:"建議於「早餐前 30～60 分鐘空腹整顆吞服」效果最佳；長期使用多年者可留意鈣、鎂及維生素 B12 吸收。"},
+  {name:"氧化鎂（軟便劑）",aliases:["MgO","Magnesium Oxide"],category:"腸胃與攝護腺",generic:"Magnesium Oxide（制酸與滲透壓型軟便劑）",action:"在腸道內保留水分使糞便軟化易排出，改善高齡者常見的功能性便祕。",caution:"需搭配足夠開水服用效果才好；嚴重腎功能不全的長者長期服用需留意高血鎂風險。"},
+  {name:"活路利淨",aliases:["Harnalidge","Tamsulosin"],category:"腸胃與攝護腺",generic:"Tamsulosin（甲型交感神經阻斷劑）",action:"放鬆攝護腺與膀胱頸平滑肌，改善男性長者排尿困難、尿流細弱及夜尿頻繁。",caution:"<b>整顆吞服不可剝半或咬碎</b>；可能引起姿勢性低血壓（半夜起床尿尿站起來頭暈），起身務必先在床邊坐 1 分鐘再站立。"},
+  {name:"波斯卡",aliases:["Proscar","Finasteride"],category:"腸胃與攝護腺",generic:"Finasteride（5α-還原酶抑制劑）",action:"抑制睪固酮轉化為二氫睪固酮，使肥大的攝護腺體積逐漸縮小，通常需連續服用 3～6 個月效果最顯著。",caution:"孕婦或備孕女性切勿觸摸破碎藥錠；抽血檢驗攝護腺特異抗原（PSA）前需告知醫師正在服用此藥。"},
+  {name:"使蒂諾斯",aliases:["Stilnox","Zolpidem"],category:"腸胃與攝護腺",generic:"Zolpidem（非苯二氮平類安眠藥）",action:"快速誘導睡眠、縮短入睡時間，用於短期治療嚴重失眠。",caution:"<b>高齡跌倒高風險藥物！</b>服藥後應立即上床睡覺，切勿再走動或做家事；半夜起床如廁極易因步態不穩或短暫記憶混亂而跌倒，絕對不可與酒精併用。"}
+];
+
+// Build lookup map & datalist
+const medLookupMap={};
+medicineDB.forEach(item=>{
+  medLookupMap[item.name.toLowerCase()]=item;
+  item.aliases.forEach(a=>medLookupMap[a.toLowerCase()]=item);
+});
+$("medicineSuggestions").innerHTML=medicineDB.flatMap(m=>[m.name,...m.aliases]).map(k=>`<option value="${escapeHTML(k)}"></option>`).join("");
+$("medicineStartDate").value=today();
+
+function renderMedQuickBrowser(){
+  const items=medicineDB.filter(m=>m.category===selectedMedCategory);
+  $("medQuickGrid").innerHTML=items.map(m=>`
+    <button type="button" class="med-quick-item" data-medname="${escapeHTML(m.name)}">
+      <strong>${escapeHTML(m.name)} (${escapeHTML(m.aliases[0]||"")})</strong>
+      <span>${escapeHTML(m.generic.split("（")[0])}</span>
+    </button>
+  `).join("");
+}
+
+$("medCatTabs").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-cat]");if(!b)return;
+  selectedMedCategory=b.dataset.cat;
+  document.querySelectorAll("#medCatTabs button").forEach(x=>x.classList.toggle("active",x===b));
+  renderMedQuickBrowser();
+});
+
+$("medQuickGrid").addEventListener("click",e=>{
+  const btn=e.target.closest(".med-quick-item");if(!btn)return;
+  $("medicineName").value=btn.dataset.medname;
+  $("analyzeMedicine").click();
+});
+
+function findMedicineInfo(query){
+  const q=query.trim().toLowerCase();
+  if(!q)return null;
+  if(medLookupMap[q])return medLookupMap[q];
+  return medicineDB.find(m=>
+    m.name.toLowerCase().includes(q) ||
+    q.includes(m.name.toLowerCase()) ||
+    m.aliases.some(a=>a.toLowerCase().includes(q)||q.includes(a.toLowerCase())) ||
+    m.generic.toLowerCase().includes(q)
+  )||null;
+}
+
+$("analyzeMedicine").onclick=()=>{
+  const name=$("medicineName").value.trim();if(!name){alert("請先輸入或點選藥物名稱");return;}
+  const info=findMedicineInfo(name);
+  if(!info){
+    $("medResult").innerHTML=`<div class="notice warning">內建慢病資料庫尚無「${escapeHTML(name)}」，請核對藥袋英文學名並諮詢藥師，仍可點擊「加入長期用藥清單」做紀錄。</div>`;
+    return;
+  }
+  $("medResult").innerHTML=`
+    <div class="notice">
+      <div class="inline" style="justify-content:space-between">
+        <strong style="font-size:16px">${escapeHTML(info.name)}（${escapeHTML(info.aliases.join(" / "))}）</strong>
+        <span class="badge blue">${escapeHTML(info.category)}</span>
+      </div>
+      <div style="margin-top:4px"><b>成分與類別：</b>${escapeHTML(info.generic)}</div>
+      <div style="margin-top:4px"><b>💊 主要藥物作用：</b>${escapeHTML(info.action)}</div>
+      <div style="margin-top:4px;color:#765000"><b>⚠️ 長者用藥與生活注意：</b>${info.caution}</div>
+    </div>`;
+};
+
+$("saveMed").onclick=()=>{
+  const name=$("medicineName").value.trim();if(!name){alert("請先輸入藥物名稱");return;}
+  const info=findMedicineInfo(name);
+  data.medList.unshift({
+    id:Date.now(),
+    name:info?`${info.name}${name!==info.name?" ("+name+")":""}`:name,
+    generic:info?info.generic:"請核對藥袋學名",
+    category:info?info.category:"其他用藥",
+    action:info?info.action:"依醫囑治療使用",
+    dose:$("medicineDose").value.trim()||"依藥袋指示",
+    startDate:$("medicineStartDate").value||today(),
+    extra:$("medicineExtra").value.trim()
+  });
+  save();$("medicineName").value="";$("medicineDose").value="";$("medicineExtra").value="";
+  renderMedList();renderDoctorSheet();
+};
+
+window.removeMed=id=>{data.medList=data.medList.filter(m=>m.id!==id);save();renderMedList();renderDoctorSheet();};
+
+function renderMedList(){
+  $("medList").innerHTML=data.medList.map(m=>`
+    <div class="record">
+      <div class="inline" style="justify-content:space-between">
+        <div>
+          <b>${escapeHTML(m.name)}</b>
+          <span class="badge blue" style="margin-left:4px">${escapeHTML(m.category||"慢性病用藥")}</span>
+          <span class="muted" style="margin-left:4px">${escapeHTML(m.generic)}</span>
+        </div>
+        <button class="danger sm" onclick="removeMed(${m.id})">停用／移除</button>
+      </div>
+      <div style="margin-top:4px;font-size:13px"><b>藥物作用：</b>${escapeHTML(m.action||"—")}</div>
+      <div style="margin-top:2px;font-size:13px">劑量頻率：${escapeHTML(m.dose)} ｜ 開始／調整日期：${m.startDate}</div>
+      ${m.extra?`<div class="muted" style="margin-top:2px">備註：${escapeHTML(m.extra)}</div>`:""}
+    </div>`).join("")||'<p class="muted">尚未登錄長期用藥清單。</p>';
+}
+
+// === 11. 門診專業報告單 ===
+$("docRangeTabs").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-days]");if(!b)return;
+  docRangeDays=Number(b.dataset.days);
+  document.querySelectorAll("#docRangeTabs button").forEach(x=>x.classList.toggle("active",x===b));
+  renderDoctorSheet();
+});
+
+$("symptomChips").addEventListener("click",e=>{
+  const chip=e.target.closest(".symptom-chip");if(!chip)return;
+  chip.classList.toggle("active");
+  renderDoctorSheet();
+});
+
+$("doctorSymptoms").addEventListener("input",renderDoctorSheet);
+$("doctorHistory").addEventListener("input",renderDoctorSheet);
+$("refreshDocSheetBtn").onclick=renderDoctorSheet;
+$("printDocSheetBtn").onclick=()=>window.print();
+$("copyDocTextBtn").onclick=()=>{
+  navigator.clipboard?.writeText(lastDoctorPlainText);
+  alert("已複製純文字版門診摘要！");
+};
+
+function renderDoctorSheet(){
+  if(!data.profile)return;
+  const p=data.profile, tSys=Number(p.targetSys||135), tDia=Number(p.targetDia||85);
+  const latestW=getLatestWeight();
+  $("sheetPatientLine").textContent=`基本資料：${p.age} 歲｜${p.gender}｜身高 ${p.height} cm｜目前體重 ${latestW} kg（BMI ${bmi(p.height,latestW)}）｜血壓控制目標 < ${tSys}/${tDia} mmHg`;
+  $("sheetMetaLine").innerHTML=`報告產出日期：${today()}<br>統計區間：近 ${docRangeDays} 日實測紀錄`;
+
+  const selectedChips=[...document.querySelectorAll("#symptomChips .symptom-chip.active")].map(c=>c.dataset.sym);
+  const extraSym=$("doctorSymptoms").value.trim();
+  const pastHx=$("doctorHistory").value.trim();
+  const condStr=(p.conditions||[]).join("、")||"未特別勾選";
+  const complaintStr=[...selectedChips,extraSym].filter(Boolean).join("；")||"定期慢性病追蹤／未填寫特定不適";
+  $("sheetChiefComplaint").innerHTML=`
+    <div><b>本次就醫主訴：</b>${escapeHTML(complaintStr)}</div>
+    <div style="margin-top:4px"><b>已登錄慢性病史：</b>${escapeHTML(condStr)}${pastHx?" ｜ <b>其他補充：</b>"+escapeHTML(pastHx):""}</div>`;
+
+  $("sheetStatsTitle").textContent=`二、近 ${docRangeDays} 日生理指標統計與血壓走勢`;
+  const bpSub=filterByDays(data.bp,docRangeDays).sort((a,b)=>a.date.localeCompare(b.date));
+  const allS=bpSub.flatMap(x=>[x.mS,x.eS].filter(v=>v!=null));
+  const allD=bpSub.flatMap(x=>[x.mD,x.eD].filter(v=>v!=null));
+  let passCnt=0, totCnt=0;
+  bpSub.forEach(x=>{
+    if(x.mS!=null){totCnt++;if(x.mS<tSys&&x.mD<tDia)passCnt++;}
+    if(x.eS!=null){totCnt++;if(x.eS<tSys&&x.eD<tDia)passCnt++;}
+  });
+  const avgBPText=totCnt?`${Math.round(allS.reduce((a,b)=>a+b,0)/allS.length)}/${Math.round(allD.reduce((a,b)=>a+b,0)/allD.length)} mmHg`:"無紀錄";
+  const rangeText=totCnt?`${Math.min(...allS)}～${Math.max(...allS)} / ${Math.min(...allD)}～${Math.max(...allD)}`:"—";
+  const passText=totCnt?`${Math.round(passCnt/totCnt*100)}% (${passCnt}/${totCnt}次)`:"—";
+
+  const wSub=filterByDays(getRecordedWeights(),docRangeDays);
+  const wTrendText=wSub.length>=2
+    ?`${wSub[0].weight} → ${wSub[wSub.length-1].weight} kg (${(wSub[wSub.length-1].weight-wSub[0].weight)>0?"+":""}${(wSub[wSub.length-1].weight-wSub[0].weight).toFixed(1)}kg)`
+    :(wSub.length===1?`${wSub[0].weight} kg`:"無新登錄");
+
+  $("sheetKpiRow").innerHTML=`
+    <div class="sheet-kpi"><span>區間平均血壓 (${bpSub.length}天)</span><strong>${avgBPText}</strong></div>
+    <div class="sheet-kpi"><span>血壓高低範圍 (mmHg)</span><strong>${rangeText}</strong></div>
+    <div class="sheet-kpi"><span>血壓控制達標率</span><strong>${passText}</strong></div>
+    <div class="sheet-kpi"><span>區間體重變化</span><strong>${wTrendText}</strong></div>`;
+
+  $("sheetMiniChart").innerHTML=drawSVGChart({
+    width:720,height:165,
+    labels:bpSub.map(x=>x.date),
+    targetLine:tSys,
+    unit:" mmHg",
+    series:[
+      {name:"早上收縮壓",color:"#dc2626",data:bpSub.map(x=>x.mS??null)},
+      {name:"晚上收縮壓",color:"#2563eb",data:bpSub.map(x=>x.eS??null)}
+    ]
+  });
+
+  const recentBP=bpSub.slice(-7).reverse();
+  $("sheetRecentBPTable").innerHTML=recentBP.length?`
+    <table>
+      <thead><tr><th>日期</th><th>早上平均 (mmHg)</th><th>晚上平均 (mmHg)</th><th>早晚收縮壓差</th><th>狀態備註</th></tr></thead>
+      <tbody>
+        ${recentBP.map(x=>{
+          const diff=(x.mS!=null&&x.eS!=null)?(x.eS-x.mS>0?"+"+(x.eS-x.mS):x.eS-x.mS)+" mmHg":"—";
+          const over=(x.mS>=tSys||x.mD>=tDia||x.eS>=tSys||x.eD>=tDia);
+          return `<tr>
+            <td>${x.date}</td>
+            <td>${x.mS!=null?`${x.mS}/${x.mD}`:"—"}</td>
+            <td>${x.eS!=null?`${x.eS}/${x.eD}`:"—"}</td>
+            <td>${diff}</td>
+            <td>${over?"⚠️ 高於設定目標":"符合目標"}</td>
+          </tr>`;
+        }).join("")}
+      </tbody>
+    </table>`:"";
+
+  $("sheetMedTable").innerHTML=data.medList.length?`
+    <table>
+      <thead><tr><th>藥物名稱</th><th>類別／成分</th><th>主要藥物作用</th><th>劑量與頻率</th><th>備註</th></tr></thead>
+      <tbody>
+        ${data.medList.map(m=>`<tr>
+          <td><b>${escapeHTML(m.name)}</b></td>
+          <td>${escapeHTML(m.category||"")}<br><span class="muted">${escapeHTML(m.generic)}</span></td>
+          <td>${escapeHTML(m.action||"—")}</td>
+          <td>${escapeHTML(m.dose)}<br><span class="muted">${escapeHTML(m.startDate)}</span></td>
+          <td>${escapeHTML(m.extra||"—")}</td>
+        </tr>`).join("")}
+      </tbody>
+    </table>`:'<div class="muted" style="padding:4px 0">尚未登錄長期用藥清單（可於「慢病用藥庫與清單」分頁新增）。</div>';
+
+  const exMin=filterByDays(data.exercises,docRangeDays).reduce((a,b)=>a+Number(b.minutes||0),0);
+  const latestFall=data.fallHistory.length?[...data.fallHistory].sort((a,b)=>b.date.localeCompare(a.date))[0]:null;
+  const cogSub=filterByDays(data.cogHistory,docRangeDays);
+  const avgCog=cogSub.length?(cogSub.reduce((a,b)=>a+b.score,0)/cogSub.length).toFixed(1)+" / 3 分":"尚未測驗";
+  const recentCheckins=filterByDays(data.checkins,docRangeDays).filter(c=>c.body.includes("頭暈")||c.body.includes("痠痛")||c.meal.includes("不適")||c.med.includes("忘記"));
+  const dietAlerts=filterByDays(data.foods,docRangeDays).filter(f=>f.conflictsCount>0);
+
+  $("sheetDailySummary").innerHTML=`
+    • <b>跌倒風險評估：</b>${latestFall?`${latestFall.score} 分（${latestFall.level}，評估日 ${latestFall.date}）`:"尚未評估"} ｜ <b>認知記憶訓練平均：</b>${avgCog}<br>
+    • <b>居家運動累積：</b>近 ${docRangeDays} 日共累積 <b>${exMin} 分鐘</b> ｜ <b>飲食慢病衝突次數：</b>近 ${docRangeDays} 日有 <b>${dietAlerts.length} 筆</b>需調整紀錄<br>
+    • <b>近期異常自覺症狀紀錄：</b>${recentCheckins.length?recentCheckins.slice(0,5).map(c=>`${c.date}(${c.body}/${c.meal}/${c.med})`).join("、"):"無特殊異常打卡紀錄"}`;
+
+  lastDoctorPlainText=`【居家長期健康追蹤門診摘要單】產出日期：${today()}（近 ${docRangeDays} 日數據）
+基本資料：${p.age} 歲 ${p.gender}｜身高 ${p.height} cm｜目前體重 ${latestW} kg（BMI ${bmi(p.height,latestW)}）
+慢性病史：${condStr}
+一、就醫主訴：${complaintStr}${pastHx?"｜補充："+pastHx:""}
+二、血壓統計（目標 < ${tSys}/${tDia}）：平均 ${avgBPText}，範圍 ${rangeText}，達標率 ${passText}；體重變化：${wTrendText}
+三、目前用藥：${data.medList.length?data.medList.map(m=>`${m.name}[${m.action}](${m.dose})`).join("；"):"無登錄"}
+四、功能與活動：跌倒評估 ${latestFall?latestFall.score+"分":"未評估"}｜近 ${docRangeDays} 日運動 ${exMin} 分鐘`;
+}
+
+// BP functions
+$("bpDate").value=today();
+function getBPRecord(date){
+  let rec=data.bp.find(x=>x.date===date);
+  if(!rec){rec={date};data.bp.unshift(rec);}
+  return rec;
+}
+function readBP(ids){
+  const v=ids.map(id=>Number($(id).value));
+  if(v.some(n=>!n||n<30||n>300)){alert("請填入四個合理的血壓數值。");return null;}
+  return {s:Math.round((v[0]+v[2])/2),d:Math.round((v[1]+v[3])/2)};
+}
+$("saveMorningBP").onclick=()=>{
+  const date=$("bpDate").value;if(!date){alert("請選擇測量日期");return;}
+  const a=readBP(["ms1","md1","ms2","md2"]);if(!a)return;
+  const rec=getBPRecord(date);rec.mS=a.s;rec.mD=a.d;
+  save();$("morningBPStatus").innerHTML=`<span class="success">早上血壓已儲存：${a.s}/${a.d} mmHg</span>`;
+  ["ms1","md1","ms2","md2"].forEach(id=>$(id).value="");
+  renderBP();showProfile();
+};
+$("saveEveningBP").onclick=()=>{
+  const date=$("bpDate").value;if(!date){alert("請選擇測量日期");return;}
+  const a=readBP(["es1","ed1","es2","ed2"]);if(!a)return;
+  const rec=getBPRecord(date);rec.eS=a.s;rec.eD=a.d;
+  save();$("eveningBPStatus").innerHTML=`<span class="success">晚上血壓已儲存：${a.s}/${a.d} mmHg</span>`;
+  ["es1","ed1","es2","ed2"].forEach(id=>$(id).value="");
+  analyzeTodayBP(rec);renderBP();showProfile();
+};
+function analyzeTodayBP(rec){
+  const tSys=Number(data.profile?.targetSys||135), tDia=Number(data.profile?.targetDia||85);
+  if(rec.mS==null||rec.mD==null){
+    $("bpAnalysis").innerHTML='<div class="notice warning">晚上血壓已儲存，請補登早上血壓以完成全日早晚比對。</div>';return;
+  }
+  const mHigh=rec.mS>=tSys||rec.mD>=tDia, eHigh=rec.eS>=tSys||rec.eD>=tDia;
+  const sDiff=rec.eS-rec.mS;
+  const bp7=filterByDays(data.bp,7).flatMap(x=>[x.mS,x.eS].filter(v=>v!=null));
+  const avg7S=bp7.length?Math.round(bp7.reduce((a,b)=>a+b,0)/bp7.length):rec.mS;
+  const todayAvgS=Math.round((rec.mS+rec.eS)/2);
+  const vs7=todayAvgS-avg7S;
+
+  $("bpAnalysis").innerHTML=`<div class="notice ${(mHigh||eHigh)?"warning":""}">
+    <b>今日早晚血壓趨勢比對（${rec.date}）</b><br>
+    早上平均：<b>${rec.mS}/${rec.mD} mmHg</b>｜晚上平均：<b>${rec.eS}/${rec.eD} mmHg</b>（早晚收縮壓差 ${sDiff>0?"+"+sDiff:sDiff} mmHg）<br>
+    與近 7 日平均收縮壓（${avg7S} mmHg）相比：<b>${vs7>0?"上升 "+vs7:vs7<0?"下降 "+Math.abs(vs7):"持平"} mmHg</b>。
+  </div>`;
+}
+window.deleteBP=date=>{
+  if(!confirm(`確定要刪除 ${date} 的血壓紀錄嗎？`))return;
+  data.bp=data.bp.filter(x=>x.date!==date);
+  save();renderBP();showProfile();
+};
+function renderBP(){
+  const tSys=Number(data.profile?.targetSys||135), tDia=Number(data.profile?.targetDia||85);
+  const sorted=[...data.bp].sort((a,b)=>b.date.localeCompare(a.date));
+  $("bpList").innerHTML=sorted.map(x=>{
+    const high=((x.mS!=null&&(x.mS>=tSys||x.mD>=tDia))||(x.eS!=null&&(x.eS>=tSys||x.eD>=tDia)));
+    return `<div class="record">
+      <div class="inline" style="justify-content:space-between">
+        <div><b>${x.date}</b> <span class="badge ${high?"warn":""}">${high?"部分時段高於目標":"符合目標"}</span></div>
+        <button class="danger sm" onclick="deleteBP('${x.date}')">刪除</button>
+      </div>
+      早上平均：${x.mS!=null?x.mS+"/"+x.mD+" mmHg":"未填"} ｜ 晚上平均：${x.eS!=null?x.eS+"/"+x.eD+" mmHg":"未填"}
+    </div>`;
+  }).join("")||'<p class="muted">尚無血壓紀錄（未填寫的日期不會自動產生紀錄）。</p>';
+}
+
+// Daily & Weight tracking
+$("dailyDate").value=today();
+$("saveDaily").onclick=()=>{
+  const date=$("dailyDate").value;if(!date){alert("請選擇日期");return;}
+  const wRaw=$("dailyWeight").value.trim();
+  const wVal=wRaw!==""?Number(wRaw):null;
+  data.daily.unshift({
+    id:Date.now(),
+    date,
+    weight:wVal,
+    temp:$("temperature").value.trim(),
+    sleep:$("sleepQuality").value,
+    note:$("dailyNote").value.trim()
+  });
+  save();$("dailyWeight").value="";$("temperature").value="";$("dailyNote").value="";
+  renderDaily();showProfile();
+};
+window.deleteDaily=idx=>{
+  const sorted=[...data.daily].sort((a,b)=>b.date.localeCompare(a.date));
+  const target=sorted[idx];
+  if(!target||!confirm(`確定要刪除 ${target.date} 的這筆每日紀錄嗎？`))return;
+  data.daily=data.daily.filter(x=>x!==target);
+  save();renderDaily();showProfile();
+};
+function renderDaily(){
+  const sorted=[...data.daily].sort((a,b)=>b.date.localeCompare(a.date));
+  $("dailyList").innerHTML=sorted.map((x,i)=>`<div class="record">
+    <div class="inline" style="justify-content:space-between">
+      <b>${x.date}</b>｜睡眠：${escapeHTML(x.sleep||"未填")}
+      <button class="danger sm" onclick="deleteDaily(${i})">刪除</button>
+    </div>
+    體重：${x.weight!=null?x.weight+" kg（BMI "+bmi(data.profile?.height,x.weight)+"）":"未填"}｜體溫：${x.temp?x.temp+" °C":"未填"}<br>${escapeHTML(x.note||"無備註")}
+  </div>`).join("")||'<p class="muted">尚無每日紀錄。</p>';
+}
+
+// Fall risk longitudinal tracking
+const fallItems=[["近期是否曾跌倒？",[["0","否"],["25","是"]]],["是否有其他疾病診斷？",[["0","否"],["15","是"]]],["行走是否使用輔具？",[["0","無／臥床"],["15","拐杖／助行器"],["30","扶家具行走"]]],["是否有靜脈輸液或留置管路？",[["0","否"],["20","是"]]],["步態狀況？",[["0","正常／臥床"],["10","稍弱"],["20","不穩／需攙扶"]]],["對自身能力的認知？",[["0","了解自身限制"],["15","高估能力／忘記限制"]]]];
+function buildFall(){
+  $("fallQuestions").innerHTML=fallItems.map((q,i)=>`<div class="record"><b>${i+1}. ${q[0]}</b><div class="radio-list">${q[1].map(o=>`<label class="inline"><input type="radio" name="fall${i}" value="${o[0]}" ${Number(data.fall[i])===Number(o[0])?"checked":""}> ${o[1]}（${o[0]}分）</label>`).join("")}</div></div>`).join("");
+  $("fallQuestions").querySelectorAll("input").forEach(el=>el.onchange=()=>{
+    const i=Number(el.name.replace("fall",""));data.fall[i]=Number(el.value);save();renderFall();
+  });
+  renderFall();renderFallHistory();
+}
+function renderFall(){
+  const s=fallTotal(),level=s>=45?"高風險":s>=25?"中風險":"低風險";
+  $("fallScore").textContent=s;$("fallLevel").textContent=level;
+}
+$("saveFallSnapshot").onclick=()=>{
+  const s=fallTotal(),level=s>=45?"高風險":s>=25?"中風險":"低風險";
+  data.fallHistory.unshift({date:today(),score:s,level});
+  save();renderFallHistory();showProfile();
+  alert(`已儲存 ${today()} 跌倒風險評估（${s} 分・${level}）`);
+};
+function renderFallHistory(){
+  const sorted=[...data.fallHistory].sort((a,b)=>b.date.localeCompare(a.date));
+  $("fallHistoryList").innerHTML=sorted.map(x=>`<div class="record"><b>${x.date}</b>：<b>${x.score} 分</b>（${x.level}）</div>`).join("")||'<p class="muted">尚無歷史評估快照。</p>';
+}
+
+// Cognition longitudinal tracking
+let cogPage=1,cogSet=0;
+const wordSets=[
+  ["蘋果","雨傘","火車"],["月亮","杯子","公園"],["香蕉","鑰匙","汽車"],["花朵","電話","書本"],
+  ["海邊","眼鏡","蛋糕"],["貓咪","毛巾","郵票"],["草莓","手錶","巴士"],["枕頭","雨衣","葡萄"],
+  ["茶壺","蝴蝶","市場"],["橘子","拖鞋","飛機"],["鋼琴","松鼠","信封"],["西瓜","剪刀","校車"]
+];
+function renderCog(){
+  const words=wordSets[cogSet];$("cogStep").textContent=`第 ${cogPage}／3 頁`;$("cogResult").innerHTML="";
+  if(cogPage===1)$("cogContent").innerHTML=`請記住以下三個詞語：<br><b style="font-size:26px">${words.join("　・　")}</b><br><small class="muted">記住後按「下一頁」。</small>`;
+  if(cogPage===2)$("cogContent").innerHTML=`<div style="font-size:16px"><b>生活干擾題（不計分）：</b><label>1. 今天是幾月幾日？</label><input id="cogAnswer1"><label>2. 今天早餐吃了什麼？</label><input id="cogAnswer2"></div>`;
+  if(cogPage===3)$("cogContent").innerHTML=`<div style="font-size:16px"><b>請回想第一頁的三個詞語</b><label>詞語一</label><input id="recall1"><label>詞語二</label><input id="recall2"><label>詞語三</label><input id="recall3"><button id="checkRecall" style="margin-top:12px">完成並儲存得分</button></div>`;
+  if(cogPage===3)setTimeout(()=>{
+    const b=$("checkRecall");
+    if(b)b.onclick=()=>{
+      const answers=[$("recall1").value.trim(),$("recall2").value.trim(),$("recall3").value.trim()].filter(Boolean);
+      const found=words.filter(w=>answers.some(a=>a.toLowerCase()===w.toLowerCase()));
+      data.cogHistory.unshift({date:today(),score:found.length,words:[...words]});
+      save();renderCogHistory();showProfile();
+      $("cogResult").innerHTML=`<div class="notice">本次正確回想 <b>${found.length}/3</b> 個詞語（題目：${words.join("、")}），已存入長期認知追蹤紀錄。</div>`;
+    };
+  },0);
+}
+$("cogNext").onclick=()=>{if(cogPage===2&&!$("cogAnswer1").value.trim()&&!$("cogAnswer2").value.trim()){alert("請先回答至少一題生活問題");return;}if(cogPage<3)cogPage++;renderCog();};
+$("cogBack").onclick=()=>{if(cogPage>1)cogPage--;renderCog();};
+$("cogRestart").onclick=()=>{cogSet=(cogSet+1)%wordSets.length;cogPage=1;renderCog();};
+function renderCogHistory(){
+  const sorted=[...data.cogHistory].sort((a,b)=>b.date.localeCompare(a.date));
+  $("cogHistoryList").innerHTML=sorted.map(x=>`<div class="record"><b>${x.date}</b>：回想正確 <b>${x.score} / 3 分</b>（題組：${x.words.join("、")}）</div>`).join("")||'<p class="muted">尚無認知練習紀錄。</p>';
+}
+
+// Exercise tracking
+$("exerciseDate").value=today();
+$("exerciseType").onchange=()=>$("customExerciseWrap").classList.toggle("hidden",$("exerciseType").value!=="其他");
+$("checkExercise").onclick=()=>{
+  const date=$("exerciseDate").value||today();
+  const type=$("exerciseType").value==="其他"?$("customExercise").value.trim():$("exerciseType").value;
+  const mins=Number($("exerciseMinutes").value||0);
+  if(!type||mins<=0){alert("請完整填寫運動類型與分鐘數");return;}
+  const sym=$("exerciseSymptoms").value, score=fallTotal();
+  const caution=(sym!=="none"||score>=45||/爬樓梯|跑步|跳/.test(type));
+  data.exercises.unshift({date,type,minutes:mins,note:$("exerciseNote").value.trim(),caution});
+  save();renderExerciseHistory();showProfile();
+  $("exerciseResult").innerHTML=`<div class="notice ${caution?"warning":""}">
+    <b>已記錄 ${date} 運動：</b>${escapeHTML(type)} ${mins} 分鐘。<br>
+    ${caution?"⚠️ 提醒：結合目前跌倒風險或運動前狀態，建議有家人陪同並避免高衝擊／不穩定動作。":"✅ 活動強度合宜，運動後請適度補充水分與伸展。"}
+  </div>`;
+};
+function renderExerciseHistory(){
+  const ex7=filterByDays(data.exercises,7).reduce((a,b)=>a+Number(b.minutes||0),0);
+  const ex30=filterByDays(data.exercises,30).reduce((a,b)=>a+Number(b.minutes||0),0);
+  $("exerciseStats").innerHTML=`近 7 日累積運動：<b>${ex7} 分鐘</b>（目標 150 分鐘/週）｜近 30 日累積運動：<b>${ex30} 分鐘</b>（共 ${filterByDays(data.exercises,30).length} 次）`;
+  const sorted=[...data.exercises].sort((a,b)=>b.date.localeCompare(a.date));
+  $("exerciseHistoryList").innerHTML=sorted.map(x=>`<div class="record"><b>${x.date}</b>｜${escapeHTML(x.type)}（<b>${x.minutes} 分鐘</b>）${x.note?"｜備註："+escapeHTML(x.note):""}</div>`).join("")||'<p class="muted">尚無運動紀錄。</p>';
+}
+
+// Emotion journal
+$("emotionDate").value=today();
+$("respondEmotion").onclick=()=>{
+  const t=$("emotionText").value.trim();if(!t){alert("請輸入心情內容");return;}
+  const mood=Number($("moodScore").value), date=$("emotionDate").value||today();
+  const crisis=/不想活|自殺|傷害自己|想死/.test(t);
+  data.emotions.unshift({date,mood,text:t});
+  save();$("emotionText").value="";renderEmotionHistory();
+  $("emotionResult").innerHTML=`<div class="notice ${crisis?"dangerbox":""}">${crisis?"你的安全非常重要，請立即聯絡家人或撥打 1925 安心專線、119 求助。":"謝謝你的分享，已將今天的心情記錄下來，陪伴你一起走過每一天。"}</div>`;
+};
+function renderEmotionHistory(){
+  const sorted=[...data.emotions].sort((a,b)=>b.date.localeCompare(a.date));
+  $("emotionHistoryList").innerHTML=sorted.map(x=>`<div class="record"><b>${x.date}</b>｜心情指數：<b>${x.mood} / 5 分</b><br>${escapeHTML(x.text)}</div>`).join("")||'<p class="muted">尚無心情日誌。</p>';
+}
+
+function renderAllLists(){
+  renderBP();renderDaily();buildFall();renderCog();renderCogHistory();
+  renderExerciseHistory();renderFoodHistory();renderMedQuickBrowser();renderMedList();renderEmotionHistory();
+}
+
+load();
+if(data.profile){
+  $("age").value=data.profile.age;$("gender").value=data.profile.gender;
+  $("height").value=data.profile.height;$("weight").value=data.profile.weight;
+  $("targetSys").value=data.profile.targetSys||135;$("targetDia").value=data.profile.targetDia||85;
+  $("targetWeight").value=data.profile.targetWeight||"";
+  showProfile();
+}
+renderAllLists();
+updatePreview();
+</script>
+</body>
+</html>
